@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="description" content="Расчёт зарплаты педагогов школ, детских садов и колледжей Казахстана по ПП РК № 1193: оклад, доплаты, налоги и сумма на руки." />
+<meta name="theme-color" content="#ffffff" />
+<meta name="format-detection" content="telephone=no" />
+<script>
+/* ===== НАСТРОЙКА: адрес веб-приложения Google Apps Script (тот же, что у tarifikator.html) ===== */
+var TRF_API_URL = "https://script.google.com/macros/s/AKfycbyRoEvYfzISuCI2Aeya95f5DTcDqzkmyhxb-DhC9orHAb3SDX0FGsg87sDXuTIcoCpY/exec";
+/* ===== НАСТРОЙКА: бот WhatsApp (папка bot). Пока оба поля пустые, оплата работает по-старому ===== */
+var TRF_BOT_URL = "https://tarifikator-bot.ona-star.workers.dev";  // адрес бота в Cloudflare, например "https://tarifikator-bot.имя.workers.dev"
+var TRF_BOT_WA = "77079836649";   // номер WhatsApp бота, только цифры, например "77079836649"
+</script>
+<title>Тарификатор педагога — школы, детсады, колледжи</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%231f4fd1'/%3E%3Cpath d='M11 11.5h18M11 17.5h18M20 17.5V30' fill='none' stroke='%23fff' stroke-width='3.6'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" />
+<style>
+:root { --bg: #eff2f5; --sf: #fff; --ink: #14181f; --mut: #566270; --line: #dde3e9; --edge: #8a96a3; --pri: #1f4fd1; --pri2: #173fae; --tint: #eaf0fd; --ok: #1a7a48; --bad: #c0281f; --r: 8px; --R: 14px; --fh: 3.1rem; font-family: "Golos Text", "Segoe UI", Arial, sans-serif; font-size: 17px; }
+.big { font-size: 19.5px; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.45; -webkit-text-size-adjust: 100%; }
+button, input, select { font: inherit; color: inherit; }
+h1, h2, h3, p, dl, dd, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+button { cursor: pointer; }
+.in { width: 100%; max-width: 74rem; margin: 0 auto; padding-inline: 1.4rem; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--pri); outline-offset: 2px; }
+a { color: var(--pri); text-underline-offset: .18em; }
+svg { flex: none; }
+
+/* Кнопки */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: .55rem 1.3rem; border: 1px solid var(--pri); border-radius: var(--r); background: var(--pri); color: #fff; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; }
+.btn:hover { background: var(--pri2); border-color: var(--pri2); }
+.btn.alt { background: var(--sf); color: var(--pri); border-color: var(--edge); }
+.btn.alt:hover { background: var(--tint); border-color: var(--pri); }
+.btn.wide { width: 100%; }
+.btn.sm { min-height: 2.5rem; padding: .35rem 1rem; }
+.lnk { background: none; border: 0; padding: .3rem 0; color: var(--pri); text-decoration: underline; text-underline-offset: .18em; text-align: left; }
+.lnk:hover, a:hover { text-decoration-thickness: 2px; }
+.btns { display: flex; flex-wrap: wrap; gap: .7rem 1rem; align-items: center; margin-top: 1.2rem; }
+
+/* Шапка */
+.hd { background: #fff; border-bottom: 1px solid var(--line); }
+.hd .in { display: flex; align-items: center; gap: 1.6rem; min-height: 4.5rem; }
+.logo { display: flex; align-items: center; gap: .75rem; background: none; border: 0; padding: .3rem 0; text-align: left; line-height: 1.2; }
+.logo b { display: block; font-size: 1.12rem; font-weight: 700; white-space: nowrap; }
+.logo small { display: block; font-size: .8rem; color: var(--mut); white-space: nowrap; }
+.mark { width: 2.5rem; height: 2.5rem; } .mark rect { fill: var(--pri); }
+.hd nav { display: flex; gap: 1.3rem; margin-right: auto; }
+.hd nav .lnk { color: var(--ink); text-decoration: none; white-space: nowrap; padding: .6rem 0; }
+.hd nav .lnk:hover { color: var(--pri); text-decoration: underline; }
+.ht { display: flex; align-items: center; gap: 1rem; }
+.aa { background: none; border: 0; padding: .6rem 0; white-space: nowrap; display: flex; align-items: center; gap: .35rem; }
+.aa span { font-weight: 700; font-size: 1.1em; }
+.aa[aria-pressed="true"] { color: var(--pri); text-decoration: underline; text-underline-offset: .25em; }
+.lang { display: flex; }
+.lang button { background: none; border: 0; padding: .6rem .4rem; color: var(--mut); }
+.lang button[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
+.open.wait { color: var(--mut); font-weight: 400; }
+.open { display: inline-flex; align-items: center; gap: .35rem; color: var(--ok); font-weight: 600; white-space: nowrap; }
+
+/* Поля */
+.g6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.05rem 1.1rem; }
+.s2 { grid-column: span 2; } .s3 { grid-column: span 3; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.05rem 1.1rem; }
+.f { min-width: 0; }
+.f > label, .code > label { display: block; font-weight: 600; margin-bottom: .35rem; line-height: 1.3; }
+.h:empty { display: none; }
+.h { font-size: .88rem; color: var(--mut); margin-top: .35rem; line-height: 1.35; }
+.bad { color: var(--bad); font-weight: 600; }
+.sel { position: relative; display: block; }
+.sel select { appearance: none; -webkit-appearance: none; width: 100%; height: var(--fh); padding: 0 2.1rem 0 .8rem; border: 1px solid var(--edge); border-radius: var(--r); background: var(--sf); text-overflow: ellipsis; cursor: pointer; }
+.sel::after { content: ""; position: absolute; right: .95rem; top: 50%; width: .5rem; height: .5rem; border: solid var(--ink); border-width: 0 2px 2px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.txt { width: 100%; height: var(--fh); padding: 0 .85rem; border: 1px solid var(--edge); border-radius: var(--r); background: var(--sf); }
+.txt::placeholder, .num input::placeholder { color: #6d7985; opacity: 1; }
+.num { display: flex; height: var(--fh); border: 1px solid var(--edge); border-radius: var(--r); background: var(--sf); overflow: hidden; }
+.num button { flex: none; width: 2.9rem; border: 0; background: var(--tint); font-size: 1.35rem; line-height: 1; color: var(--pri); }
+.num button:hover { background: var(--pri); color: #fff; }
+.num input { flex: 1; width: 100%; min-width: 0; border: 0; background: none; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.num.tg input { text-align: right; padding: 0 .3rem 0 .85rem; } .num i { font-style: normal; align-self: center; padding-right: .85rem; color: var(--mut); }
+.sel select:hover, .txt:hover, .num:hover { border-color: var(--pri); }
+.sel select:focus, .txt:focus { outline: 3px solid var(--pri); outline-offset: 0; border-color: var(--pri); }
+.num:focus-within { outline: 3px solid var(--pri); border-color: var(--pri); } .num :focus-visible { outline: none; } .num button:focus-visible { background: var(--pri); color: #fff; }
+.err select, .err .num, .err .txt { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+.mid { align-self: start; padding-top: 1.55rem; }
+.auto { height: var(--fh); display: flex; align-items: center; color: var(--mut); }
+.f .h .lnk { padding: .25rem 0; }
+.chk { display: flex; gap: .75rem; align-items: flex-start; padding: .55rem 0; cursor: pointer; line-height: 1.3; }
+.chk input { position: absolute; opacity: 0; width: 1.5rem; height: 1.5rem; }
+.bx { flex: none; width: 1.5rem; height: 1.5rem; border: 1.5px solid var(--edge); border-radius: 4px; background: var(--sf); position: relative; }
+.chk:hover .bx { border-color: var(--pri); }
+.chk input:checked + .bx { background: var(--pri); border-color: var(--pri); }
+.chk input:checked + .bx::after { content: ""; position: absolute; left: .46rem; top: .16rem; width: .42rem; height: .78rem; border: solid #fff; border-width: 0 .17rem .17rem 0; transform: rotate(45deg); }
+.chk input:focus-visible + .bx { outline: 3px solid var(--pri); outline-offset: 2px; }
+.ct { display: block; padding-top: .08rem; } .cs { display: block; font-size: .88rem; color: var(--mut); margin-top: .1rem; }
+.adv summary, .faq summary { cursor: pointer; }
+.adv { margin-top: .6rem; } .adv summary { color: var(--pri); padding: .5rem 0; width: fit-content; } .adv[open] summary { margin-bottom: .6rem; }
+
+/* Суммы */
+.m { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.chg { animation: chg 1.4s ease-out; border-radius: 3px; }
+@keyframes chg { 0%, 35% { background: #ffe9a8; box-shadow: 0 0 0 .25rem #ffe9a8; } 100% { background: transparent; box-shadow: 0 0 0 .25rem transparent; } }
+.pay { width: 100%; border-collapse: collapse; }
+.pay th { text-align: left; font-weight: 600; color: var(--mut); padding: 1.1rem 0 .4rem; font-size: .92rem; }
+.pay td { padding: .62rem 0; border-top: 1px solid var(--line); }
+.pay th:last-child, .pay td:last-child { text-align: right; padding-left: 1rem; }
+.pay .sum td { font-weight: 700; border-top-color: var(--edge); } .pay .sum .m { font-weight: 700; }
+.tot > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .35rem 0; }
+.tot .net { display: block; padding-bottom: .7rem; } .tot .net dd { font-size: 2rem; line-height: 1.2; letter-spacing: -.01em; } .tot .net .m { font-weight: 700; }
+.tot dt { color: var(--mut); }
+
+/* Код и QR */
+.qr { background: #fff; line-height: 0; } .qr svg { width: 100%; height: auto; }
+.code > div { display: flex; gap: .6rem; } .code .txt { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: .03em; } .code .btn { min-height: var(--fh); }
+
+/* Заявление */
+.doc { font: 400 1.02rem/1.5 "Times New Roman", Times, serif; color: #000; background: #fff; border: 1px solid #b9c2ca; padding: 2.6rem 2.8rem; overflow-wrap: anywhere; }
+.doc .to { margin-left: 45%; } .doc table { width: 100%; border-collapse: collapse; } .doc h3 { text-align: center; font-size: 1.05rem; margin: 1.8rem 0 1rem; } .doc .p { text-indent: 2.2rem; margin: .55rem 0; } .doc .li { margin: .2rem 0 .2rem 2.2rem; text-indent: -.9rem; } .doc .sg { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem 2rem; margin-top: 2rem; }
+.lead { max-width: 44rem; color: var(--mut); margin-bottom: 1.2rem; }
+
+/* Вопросы и подвал */
+.faq details { border-top: 1px solid var(--line); } .faq details:last-child { border-bottom: 1px solid var(--line); }
+.faq summary { padding: .95rem 2.2rem .95rem 0; font-weight: 600; list-style: none; position: relative; } .faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; position: absolute; right: .5rem; top: 1.35rem; width: .55rem; height: .55rem; border: solid var(--mut); border-width: 0 2px 2px 0; transform: rotate(45deg); } .faq [open] summary::after { transform: translateY(.25rem) rotate(225deg); }
+.faq summary:hover { color: var(--pri); } .faq p { max-width: 46rem; padding: 0 0 1.1rem; }
+.ft { border-top: 1px solid var(--line); background: #fff; font-size: .92rem; margin-top: 3.5rem; }
+.ft .in { display: grid; grid-template-columns: 1.2fr 1.3fr 1fr 1.1fr; gap: 1.5rem 2rem; padding-block: 2rem 2.4rem; } .ft p { color: var(--mut); margin-top: .3rem; } .ft .lg { display: grid; justify-items: start; align-content: start; }
+
+/* Карточки и шаги */
+.ttl { padding: 2rem 0 1.5rem; max-width: 50rem; } h1 { font-size: 1.85rem; line-height: 1.2; font-weight: 700; letter-spacing: -.012em; text-wrap: balance; } .ttl p { margin-top: .6rem; color: var(--mut); max-width: 44rem; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 20.5rem; gap: 0 1.4rem; align-items: start; }
+.col { display: grid; gap: 1rem; min-width: 0; } .col .ttl { padding-bottom: .5rem; }
+.side { position: sticky; top: 1rem; margin-top: 2.1rem; }
+.card { background: var(--sf); border-radius: var(--R); padding: 1.5rem 1.6rem 1.6rem; min-width: 0; }
+.card h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 1.1rem; line-height: 1.25; } .card h3 { font-size: 1.05rem; font-weight: 600; margin: 1.1rem 0 .3rem; }
+.card > .chk { margin-top: .8rem; } .card > .chk:only-child, .card > .chk:first-child { margin-top: -.35rem; margin-bottom: -.35rem; } .card > .chk + .g3 { margin-top: 1rem; }
+.xs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.6rem; }
+.xr { border-top: 1px solid var(--line); padding: .25rem 0; min-width: 0; } .card .g6 + .xs { margin-top: 1.1rem; } h3 + .xs .xr:nth-child(-n+2) { border-top-color: transparent; }
+.more { padding: .1rem 0 .7rem 2.25rem; } .ml { display: block; font-size: .88rem; color: var(--mut); margin-bottom: .3rem; }
+.steps { margin-bottom: 1.2rem; } .steps li { display: flex; align-items: center; gap: .75rem; min-height: 2.7rem; position: relative; color: var(--mut); line-height: 1.25; }
+.steps i { flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 2px solid #aab4be; background: var(--sf); display: grid; place-items: center; color: #fff; z-index: 1; }
+.steps li + li::before { content: ""; position: absolute; left: calc(.85rem - 1px); bottom: calc(50% + .85rem); width: 2px; height: calc(2.7rem - 1.7rem); background: #c9d1d8; }
+.steps .now { color: var(--ink); font-weight: 600; } .steps .now i { border-color: var(--pri); } .steps .now i::after { content: ""; width: .75rem; height: .75rem; border-radius: 50%; background: var(--pri); }
+.steps .done i { background: var(--pri); border-color: var(--pri); } .steps .done + li::before { background: var(--pri); }
+.info { border-top: 1px solid var(--line); padding: .9rem 0 1.1rem; } .info > div { display: flex; justify-content: space-between; gap: 1rem; padding: .2rem 0; } .info dt { color: var(--mut); } .info dd { font-weight: 600; }
+.side .tot { border-top: 1px solid var(--line); padding: .9rem 0 1rem; }
+.side > .card > .lnk { display: block; width: 100%; text-align: center; margin-top: .7rem; }
+.left { font-size: .92rem; color: var(--mut); margin-bottom: .9rem; }
+.payc { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2.2rem; } .qrb { text-align: center; } .qrb .qr { border: 1px solid var(--line); border-radius: var(--R); padding: .8rem; margin-bottom: .8rem; } .qrb b { display: block; font-size: 1.7rem; line-height: 1.2; } .qrb span { color: var(--mut); }
+.how { counter-reset: n; } .how li { counter-increment: n; position: relative; padding: 0 0 1.5rem 2.9rem; } .how li:last-child { padding-bottom: 0; } .how li::before { content: counter(n); position: absolute; left: 0; top: -.1rem; width: 1.95rem; height: 1.95rem; border-radius: 50%; background: var(--pri); color: #fff; font-weight: 600; display: grid; place-items: center; z-index: 1; } .how li:not(:last-child)::after { content: ""; position: absolute; left: calc(.975rem - 1px); top: 1.8rem; bottom: .1rem; width: 2px; background: #c9d1d8; }
+.how h3 { margin: 0 0 .3rem; } .how .code { margin-top: .5rem; max-width: 26rem; } .how .code > label { white-space: nowrap; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.get li { display: flex; gap: .9rem; padding: .7rem 0; border-top: 1px solid var(--line); } .get li:first-child { border-top: 0; padding-top: 0; } .get svg { color: var(--pri); margin-top: .1rem; } .get b { display: block; font-weight: 600; } .get span { color: var(--mut); } .get b { color: var(--ink); }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem 2rem; flex-wrap: wrap; } .top span:first-child { color: var(--mut); } .huge { display: block; font-size: 2.5rem; line-height: 1.15; letter-spacing: -.02em; } .huge .m { font-weight: 700; color: var(--ink) !important; }
+.card .doc { margin-top: 1.5rem; } .card .doc h3 { margin: 1.8rem 0 1rem; font-weight: 700; } .base { margin-top: .9rem; } .adv p { max-width: 46rem; color: var(--mut); margin-bottom: .7rem; } .adv .f p { margin-bottom: 0; }
+.faq { background: var(--sf); border-radius: var(--R); padding: 1.5rem 1.6rem .6rem; margin-top: 1rem; } .faq h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: .6rem; } .faq details:last-child { border-bottom: 0; }
+
+/* ===== Телефон и планшет ===== */
+@media (max-width: 1180px) { .hd nav { display: none; } .hd .in { justify-content: space-between; } }
+/* Крупный текст: панель шагов уходит вниз раньше, чтобы ничего не сжималось */
+@media (max-width: 1400px) { .big .hd nav { display: none; } .big .hd .in { justify-content: space-between; } }
+@media (max-width: 1400px) { .big .grid { grid-template-columns: minmax(0, 1fr); } .big .side { position: static; margin-top: 1rem; } }
+@media (max-width: 900px) { .hd .in { flex-wrap: wrap; gap: .2rem 1rem; padding-block: .6rem; } .ht { width: 100%; justify-content: space-between; gap: .3rem .8rem; flex-wrap: wrap; } .logo small { white-space: normal; } .s2 { grid-column: span 3; } .s3 { grid-column: span 6; } .mid { padding-top: 0; } .big .xs { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1180px) { .big .hd .in { flex-wrap: wrap; gap: .2rem 1rem; padding-block: .6rem; } .big .ht { width: 100%; justify-content: space-between; } }
+@media (max-width: 1100px) {
+  .grid { grid-template-columns: minmax(0, 1fr); } .side { position: static; margin-top: 1rem; } .ft .in { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 680px) {
+  .in { padding-inline: 1rem; } .ft .in { grid-template-columns: 1fr; }
+  .s2, .s3 { grid-column: span 6; } .mid { padding-top: 0; } .g3, .xs, .payc { grid-template-columns: minmax(0, 1fr); } h3 + .xs .xr:nth-child(2) { border-top-color: var(--line); } .card, .faq { padding-inline: 1.1rem; } h1 { font-size: 1.5rem; } .qrb .qr { max-width: 14rem; margin-inline: auto; } .doc { padding: 1.4rem 1.1rem; } .doc .to { margin-left: 25%; } .huge { font-size: 2rem; } .pay td:first-child { overflow-wrap: anywhere; } .payc { gap: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+
+/* Сообщение внизу экрана */
+#toast { position: fixed; left: 50%; bottom: 1.4rem; transform: translate(-50%, 1rem); max-width: min(92vw, 34rem); background: #14181f; color: #fff; padding: .8rem 1.2rem; border-radius: 8px; opacity: 0; visibility: hidden; transition: opacity .18s, transform .18s, visibility .18s; z-index: 20; display: flex; align-items: center; gap: 1.1rem; } #toast.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+#toast button { background: none; border: 0; padding: .2rem 0; color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+#toast button:focus-visible { outline-color: #fff; }
+
+/* Пока доступ закрыт, текст страницы не выделяется (поля работают как обычно) */
+.locked body { -webkit-user-select: none; user-select: none; } .locked input { -webkit-user-select: text; user-select: text; }
+
+/* Оплата через бота WhatsApp: QR-код и кнопка видны всегда, на любом устройстве */
+.qrb .qr svg { display: block; width: 100%; height: auto; } .qr-wait { aspect-ratio: 1; display: grid; place-items: center; color: var(--mut); font-size: .92rem; }
+.btn.wa { margin-top: .7rem; gap: .5rem; } .reqno { font-size: 1.05em; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.botst { display: flex; gap: .8rem; align-items: flex-start; flex-wrap: wrap; margin-top: 1.6rem; padding: .85rem 1.1rem; border-radius: var(--r); background: var(--tint); }
+.botst p { flex: 1 1 16rem; margin: 0; } .botst.review { background: #fff4cc; } .botst.rejected { background: #fdecea; }
+.ttl + .botst { margin: 0 0 1rem; }
+.botst .dot { flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--pri); margin-top: .5rem; animation: botdot 1.6s ease-in-out infinite; }
+.botst.review .dot { background: #8a6d00; } .botst.rejected .dot { background: var(--bad); animation: none; }
+@keyframes botdot { 50% { opacity: .25; } }
+#havecode .code { margin: .8rem 0 .4rem; max-width: 26rem; } #havecode .code > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .help { margin-top: .9rem; }
+
+/* Телефон: вместо QR-кода кнопка, ведь его нечем сканировать */
+.how p + p, .how p + .btn { margin-top: .5rem; } .onp { display: none; }
+@media (max-width: 680px) { .onq, .qrb .qr { display: none; } p.onp { display: block; } .btn.onp { display: flex; } .botq .qr { display: block; } }
+
+@media print { .hd, .side, .faq, .ft, .btns, .ttl p, .lead, .card .g3, #toast { display: none !important; } body { background: #fff; } .card { padding: 0; } .grid { display: block; } }
+</style>
+<meta name="robots" content="noindex, nofollow" />
+</head>
+<body>
+<div id="testcopy-banner" style="background:#b45309;color:#fff;text-align:center;font:600 14px/1.4 Arial,sans-serif;padding:6px 10px">ТЕСТОВАЯ КОПИЯ — не рабочий сайт / СЫНАҚ КӨШІРМЕСІ</div>
+<div id="app"><noscript><p>Для расчёта включите JavaScript в браузере.</p><div class="lgl-foot"><p>Продавец: ИП «Тумарбек», ИИН/БИН 811123400861</p><p>Адрес: г. Алматы, ул. Щепкина, 35</p><p>Связь: <a href="https://wa.me/77074059855">WhatsApp +7&nbsp;707&nbsp;405&nbsp;98&nbsp;55</a></p><p class="lgl-c">© 2026 Тарификатор педагога. ИП «Тумарбек».</p></div></noscript></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// =========================================================================
+// ЯЗЫК. Каждая надпись записана сразу на двух языках: t('по-русски', 'қазақша')
+// =========================================================================
+var TRF_LANG = 'ru';
+const t = (ru, kk) => TRF_LANG === 'kk' ? kk : ru;
+const trfT = t;
+const PAY_LINKS = { kaspi: 'https://pay.kaspi.kz/pay/o0jt4epb', wa: 'https://wa.me/77074059855' };
+
+// =========================================================================
+// ДОСТУП: персональный код, проверка на сервере (как в tarifikator.html, v1)
+// Ключи общие с v1: trf_a2 (код+устройство), trf_d2 (ID устройства), trf_lang
+// =========================================================================
+function trfStore(k, v) {
+  try {
+    if (v === undefined) return localStorage.getItem(k);
+    if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v);
+  } catch (e) { return null; }
+  return null;
+}
+function trfDevice() {
+  var e = trfStore('trf_d2');
+  if (!e) {
+    var abc = 'abcdefghijkmnpqrstuvwxyz23456789', r = '', a = null;
+    try { a = new Uint8Array(24); (window.crypto || window.msCrypto).getRandomValues(a); } catch (x) { a = null; }
+    for (var i = 0; i < 24; i++) r += abc.charAt((a ? a[i] : Math.floor(Math.random() * 256)) % 32);
+    e = 'd' + r; trfStore('trf_d2', e);
+  }
+  return e;
+}
+function trfNormCode(v) {
+  var map = { 'А': 'A', 'В': 'B', 'Е': 'E', 'К': 'K', 'М': 'M', 'Н': 'H', 'О': 'O', 'Р': 'P', 'С': 'C', 'Т': 'T', 'Х': 'X', 'У': 'Y' };
+  var s = String(v || '').toUpperCase(), out = '';
+  for (var i = 0; i < s.length; i++) { var c = map[s.charAt(i)] || s.charAt(i); if (/[A-Z0-9]/.test(c)) out += c; }
+  return out;
+}
+function trfApiUrl() { var u = window.TRF_API_URL || ''; return /^https?:\/\//.test(u) ? u : ''; }
+function trfBotUrl() { var u = window.TRF_BOT_URL || ''; return /^https?:\/\//.test(u) ? u.replace(/\/+$/, '') : ''; }
+function trfBotWa() { return String(window.TRF_BOT_WA || '').replace(/\D/g, ''); }
+// url не указан — запрос к прежнему серверу кодов (Google Apps Script)
+function trfJsonp(params, cb, url) {
+  if (url === undefined) url = trfApiUrl();
+  if (!url) { cb(null); return; }
+  var name = '_t' + new Date().getTime() + Math.floor(Math.random() * 1e6);
+  var sc = document.createElement('script'), fin = false;
+  var timer = setTimeout(function () { end(null); }, 15000);
+  function end(res) {
+    if (fin) return; fin = true; clearTimeout(timer);
+    try { delete window[name]; } catch (x) { window[name] = undefined; }
+    if (sc.parentNode) sc.parentNode.removeChild(sc);
+    cb(res);
+  }
+  window[name] = function (res) { end(res); };
+  sc.onerror = function () { end(null); };
+  var q = [];
+  for (var k in params) q.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k]));
+  sc.src = url + (url.indexOf('?') < 0 ? '?' : '&') + q.join('&') + '&callback=' + name + '&_=' + new Date().getTime();
+  document.getElementsByTagName('head')[0].appendChild(sc);
+}
+function trfReasonMsg(res) {
+  var r = res && res.reason;
+  var M = {
+    notfound: ['Код не найден. Проверьте, правильно ли он введён.', 'Код табылмады. Дұрыс енгізілгенін тексеріңіз.'],
+    other: ['Этот код уже активирован на другом устройстве.', 'Бұл код басқа құрылғыда іске қосылған.'],
+    blocked: ['Код заблокирован. Напишите в WhatsApp.', 'Код бұғатталған. WhatsApp-қа жазыңыз.'],
+    expired: ['Срок действия кода истёк — продлите доступ за 1 990 ₸.', 'Код мерзімі өтті — қолжетімділікті 1 990 ₸-ге ұзартыңыз.'],
+    exhausted: ['Расчёты по этому коду закончились.', 'Осы код бойынша есептеулер аяқталды.'],
+    device: ['Не удалось определить устройство. Обновите страницу.', 'Құрылғыны анықтау мүмкін болмады. Бетті жаңартыңыз.'],
+    empty: ['Введите код доступа.', 'Қолжетімділік кодын енгізіңіз.'],
+    busy: ['Слишком много попыток подряд. Подождите час и попробуйте снова.', 'Қатарынан тым көп әрекет жасалды. Бір сағат күтіп, қайта байқаңыз.']
+  };
+  if (M[r]) return trfT(M[r][0], M[r][1]);
+  return trfT('Код не подошёл.', 'Код сәйкес келмеді.');
+}
+// state: locked — закрыт, checking — проверяем сохранённый код, offline — нет связи, ok — открыт
+const Pro = {
+  state: 'locked', until: '',
+  on() { return this.state === 'ok'; },
+  saved() {
+    try { const e = JSON.parse(trfStore('trf_a2') || 'null'); return e && e.c && e.d === trfDevice() ? e : null; } catch (x) { return null; }
+  },
+  grant(res) { this.state = 'ok'; this.until = res && typeof res.until === 'string' ? res.until : ''; },
+  // Код от бота: s: 'w' — проверять у бота, а не у прежнего сервера кодов
+  keep(code, res, bot) { trfStore('trf_a2', JSON.stringify(bot ? { c: code, d: trfDevice(), s: 'w' } : { c: code, d: trfDevice() })); trfStore('trf_w', null); this.grant(res); },
+  // Проверка введённого кода: done({ok}) — подошёл, done({net}) — нет связи, done({res}) — отказ сервера.
+  // Сначала спрашиваем бота (его коды), если он такого кода не знает — прежний сервер кодов.
+  verify(code, done) {
+    const dev = trfDevice();
+    const old = botRes => {
+      if (!trfApiUrl()) { done(botRes ? { res: botRes } : { net: true }); return; }
+      trfJsonp({ code: code, device: dev, action: 'check' }, res => {
+        if (!res) { done({ net: true }); return; }
+        if (res.ok) { this.keep(code, res, false); done({ ok: true }); return; }
+        done({ res: res });
+      });
+    };
+    if (!trfBotUrl()) { old(null); return; }
+    trfJsonp({ code: code, device: dev }, res => {
+      if (res && res.ok) { this.keep(code, res, true); done({ ok: true }); return; }
+      if (res && res.reason !== 'notfound' && res.reason !== 'server') { done({ res: res }); return; }
+      old(res && res.reason === 'notfound' ? res : null);
+    }, trfBotUrl() + '/api/check');
+  },
+  // При открытии страницы сохранённый код проверяется заново
+  restore(changed) {
+    const sv = this.saved(); if (!sv) return;
+    if (sv.s === 'w' && !trfBotUrl()) return;
+    this.state = 'checking'; changed();
+    trfJsonp(sv.s === 'w' ? { code: sv.c, device: sv.d } : { code: sv.c, device: sv.d, action: 'check' }, res => {
+      if (this.on()) return;
+      if (!res || res.reason === 'server' || res.reason === 'busy') { this.state = 'offline'; changed(); return; } // сбой сервера — не повод забыть код
+      if (res.ok) { this.grant(res); changed(); return; }
+      if (res.reason !== 'exhausted') trfStore('trf_a2', null);
+      this.state = 'locked'; changed(res);
+    }, sv.s === 'w' ? trfBotUrl() + '/api/check' : undefined);
+  }
+};
+
+// Заявка для бота WhatsApp. Страница получает номер заявки, учитель пишет его боту и пересылает чек.
+// Пока заявка ждёт, страница спрашивает бота о ней каждые несколько секунд и открывается сама.
+// trf_w: { key — секрет заявки, num — номер для бота, d — устройство, t — когда создана }
+const Bot = {
+  req: null, err: false, busy: false, timer: 0, since: 0, onPaid: null,
+  on() { return !!(trfBotUrl() && trfBotWa()); },
+  saved() {
+    try { const r = JSON.parse(trfStore('trf_w') || 'null'); return r && r.key && r.d === trfDevice() && Date.now() - r.t < 3 * 864e5 ? r : null; } catch (x) { return null; }
+  },
+  // Вызывается на шаге оплаты и при открытии страницы, если заявка уже была
+  start() {
+    if (!this.on() || Pro.on() || this.busy || this.err) return;
+    if (this.req) { if (!this.timer) this.poll(); return; }
+    const sv = this.saved();
+    if (sv) { // заявка уже была: показываем её сразу, start() мог быть вызван изнутри render()
+      this.req = { key: sv.key, num: sv.num, state: 'wait' }; this.since = Date.now(); this.poll(true);
+      setTimeout(() => this.changed(), 0); return;
+    }
+    this.busy = true;
+    trfJsonp({ device: trfDevice(), lang: TRF_LANG }, res => {
+      this.busy = false;
+      if (!res || !res.ok) { this.err = true; this.changed(); return; }
+      this.take(res);
+    }, trfBotUrl() + '/api/new');
+  },
+  take(res) {
+    this.err = false; this.since = Date.now();
+    this.req = { key: res.key, num: res.num, state: res.state };
+    trfStore('trf_w', JSON.stringify({ key: res.key, num: res.num, d: trfDevice(), t: Date.now() }));
+    if (res.state === 'paid' && res.code) { this.paid(res); return; }
+    this.changed(); this.poll();
+  },
+  // Язык ответов бота меняется вместе с языком страницы
+  relang() { if (this.req && this.on()) trfJsonp({ device: trfDevice(), lang: TRF_LANG }, () => {}, trfBotUrl() + '/api/new'); },
+  retry() { this.err = false; this.changed(); this.start(); },
+  poll(now) {
+    clearTimeout(this.timer); this.timer = 0;
+    if (Pro.on() || !this.req) return;
+    const age = Date.now() - this.since;
+    this.timer = setTimeout(() => this.ask(), now ? 0 : document.hidden ? 15000 : age < 15 * 6e4 ? 3000 : age < 60 * 6e4 ? 10000 : 30000);
+  },
+  ask() {
+    this.timer = 0;
+    if (Pro.on() || !this.req) return;
+    const req = this.req;
+    trfJsonp({ key: req.key, device: trfDevice() }, res => {
+      if (req !== this.req) return;
+      if (res && res.ok) {
+        if (res.state === 'paid' && res.code) { this.paid(res); return; }
+        if (res.state !== req.state) { req.state = res.state; this.changed(); }
+      } else if (res && res.reason === 'notfound') { // заявка устарела: нужна новая
+        trfStore('trf_w', null); this.req = null; this.start(); return;
+      }
+      this.poll();
+    }, trfBotUrl() + '/api/status');
+  },
+  paid(res) {
+    clearTimeout(this.timer); this.timer = 0;
+    trfStore('trf_w', null); this.req = null;
+    Pro.keep(trfNormCode(res.code), res, true);
+    if (this.onPaid) this.onPaid();
+  },
+  changed() { if (typeof render === 'function' && Pro.state !== 'ok') render(); }
+};
+
+// =========================================================================
+// РАСЧЁТ (ПП РК № 1193). Формулы те же, что в прежней версии страницы.
+// На входе ответы педагога, на выходе числа; со страницей этот код не работает.
+// =========================================================================
+// Константы РК на 2026 год
+const BDO = 17697;   // Базовый должностной оклад
+const MRP = 4325;    // Месячный расчётный показатель
+const MZP = 85000;   // Минимальная заработная плата
+
+// Коэффициенты ПП РК № 1193, прил. 2, блок В, сфера «Образование»: для каждого звена ступени по категории:
+// 1 — педагог-мастер и педагог-исследователь, 2 — педагог-эксперт, 3 — педагог-модератор, 4 — без категории.
+
+const COEFF = {
+  B2: {
+    1: { 0: 4.67, 1: 4.74, 2: 4.81, 3: 4.88, 5: 4.95, 7: 5.01, 10: 5.08, 13: 5.16, 16: 5.24, 20: 5.32, 25: 5.41 },
+    2: { 0: 4.39, 1: 4.50, 2: 4.57, 3: 4.65, 5: 4.72, 7: 4.79, 10: 4.86, 13: 4.95, 16: 5.03, 20: 5.12, 25: 5.20 },
+    3: { 0: 4.36, 1: 4.44, 2: 4.51, 3: 4.59, 5: 4.66, 7: 4.74, 10: 4.81, 13: 4.90, 16: 4.99, 20: 5.08, 25: 5.16 },
+    4: { 0: 4.10, 1: 4.14, 2: 4.19, 3: 4.23, 5: 4.27, 7: 4.33, 10: 4.38, 13: 4.49, 16: 4.59, 20: 4.67, 25: 4.73 }
+  },
+  B3: {
+    1: { 0: 4.13, 1: 4.18, 2: 4.24, 3: 4.29, 5: 4.36, 7: 4.42, 10: 4.49, 13: 4.55, 16: 4.62, 20: 4.69, 25: 4.75 },
+    2: { 0: 3.85, 1: 3.91, 2: 3.97, 3: 4.03, 5: 4.09, 7: 4.16, 10: 4.23, 13: 4.30, 16: 4.37, 20: 4.44, 25: 4.51 },
+    3: { 0: 3.82, 1: 3.88, 2: 3.94, 3: 4.00, 5: 4.07, 7: 4.14, 10: 4.21, 13: 4.28, 16: 4.36, 20: 4.43, 25: 4.50 },
+    4: { 0: 3.52, 1: 3.58, 2: 3.64, 3: 3.71, 5: 3.78, 7: 3.85, 10: 3.94, 13: 4.00, 16: 4.06, 20: 4.12, 25: 4.19 }
+  },
+  B4: {
+    1: { 0: 3.95, 1: 3.99, 2: 4.05, 3: 4.11, 5: 4.16, 7: 4.22, 10: 4.28, 13: 4.34, 16: 4.40, 20: 4.45, 25: 4.52 },
+    2: { 0: 3.73, 1: 3.79, 2: 3.85, 3: 3.92, 5: 3.97, 7: 4.04, 10: 4.10, 13: 4.17, 16: 4.25, 20: 4.32, 25: 4.39 },
+    3: { 0: 3.67, 1: 3.73, 2: 3.79, 3: 3.85, 5: 3.91, 7: 3.97, 10: 4.03, 13: 4.09, 16: 4.16, 20: 4.22, 25: 4.29 },
+    4: { 0: 3.32, 1: 3.36, 2: 3.41, 3: 3.45, 5: 3.49, 7: 3.53, 10: 3.57, 13: 3.61, 16: 3.65, 20: 3.69, 25: 3.73 }
+  },
+  // Преподаватель организации ТиПО (Реестр, приказ МОН № 123: В1-4), от категории не зависит
+  B1: {
+    4: { 0: 4.40, 1: 4.49, 2: 4.57, 3: 4.66, 5: 4.75, 7: 4.84, 10: 4.93, 13: 5.03, 16: 5.12, 20: 5.21, 25: 5.31 }
+  }
+};
+const CAT_STEP = { '0': 4, '0.30': 3, '0.35': 2, '0.40': 1, '0.50': 1 };
+const POS = {
+  teacher: { norm: 16, mult: 2.0 }, nvp: { norm: 16, mult: 2.0 }, college: { norm: 18, mult: 2.0 },
+  preschool: { norm: 24, mult: 1.3 }, educator25: { norm: 25, mult: 2.0 }, educator30: { norm: 30, mult: 2.0 }
+};
+const NB = { p14: [0.40, true], p14lang: [0.50, true], math: [0.40, false], lang: [0.50, false] };
+
+// Календарь пятидневки (баланс рабочего времени), отпуск по Правилам № 908
+const Cal = (() => {
+  const KURB = { 2025: '2025-06-06', 2026: '2026-05-27', 2027: '2027-05-16' }, CC = {};
+  const pad = n => (n < 10 ? '0' : '') + n;
+  const iso = (y, m, d) => y + '-' + pad(m) + '-' + pad(d);
+  const dIso = dt => iso(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+  const addD = (dt, n) => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n);
+  const dmy = dt => pad(dt.getDate()) + '.' + pad(dt.getMonth() + 1) + '.' + dt.getFullYear();
+  const parse = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); if (!m) return null; const dt = new Date(+m[1], +m[2] - 1, +m[3]); return (dt.getMonth() === +m[2] - 1 && +m[1] >= 2000 && +m[1] <= 2100) ? dt : null; };
+  const wk = dt => dt.getDay() === 0 || dt.getDay() === 6;
+  function cal(y) {
+    if (CC[y]) return CC[y];
+    const st = [[1, 1], [1, 2], [3, 8], [3, 21], [3, 22], [3, 23], [5, 1], [5, 7], [5, 9], [7, 6], [10, 25], [12, 16]];
+    if (y <= 2025) st.push([8, 30]);
+    if (y >= 2027) st.push([3, 15]);
+    st.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const hol = {}, off = {};
+    st.forEach(s => { const k = iso(y, s[0], s[1]); hol[k] = 1; off[k] = 1; });
+    off[iso(y, 1, 7)] = 1;
+    if (KURB[y]) off[KURB[y]] = 1;
+    st.forEach(s => { const dt = new Date(y, s[0] - 1, s[1]); if (!wk(dt)) return; let n = addD(dt, 1); while (wk(n) || off[dIso(n)]) n = addD(n, 1); off[dIso(n)] = 1; });
+    return CC[y] = { hol, off };
+  }
+  const isWork = dt => !wk(dt) && !cal(dt.getFullYear()).off[dIso(dt)];
+  const isHol = dt => !!cal(dt.getFullYear()).hol[dIso(dt)];
+  function norm(y, m) { let n = 0, d = new Date(y, m, 1); while (d.getMonth() === m) { if (isWork(d)) n++; d = addD(d, 1); } return n; }
+  function leave(S, N) {
+    let c = 0, d = S, g = 0; const ex = [];
+    while (true) { if (isHol(d)) ex.push(d); else { c++; if (c >= N) break; } d = addD(d, 1); if (++g > 800) break; }
+    const E = d; let wd = 0;
+    for (d = S; d <= E; d = addD(d, 1)) if (isWork(d)) wd++;
+    return { S, E, ex, wd };
+  }
+  function period(S, n) {
+    let days = 0, a = '', b = '';
+    for (let i = n; i >= 1; i--) { let mm = S.getMonth() - i, yy = S.getFullYear(); while (mm < 0) { mm += 12; yy--; } days += norm(yy, mm); b = pad(mm + 1) + '.' + yy; a = a || b; }
+    return { days, a, b };
+  }
+  const defStart = () => { const now = new Date(); return iso(now.getFullYear() + (now.getMonth() >= 6 ? 1 : 0), 7, 1); };
+  return { norm, leave, period, parse, dmy, defStart };
+})();
+
+const numOf = v => { const n = Number(String(v == null ? '' : v).replace(',', '.').replace(/\s/g, '')); return isFinite(n) ? n : 0; };
+const pos0 = v => Math.max(0, numOf(v));
+const money2 = v => Number(v).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₸';
+
+// a — ответы. Возвращает строки расчётного листа (label — для заявления, short — для экрана) и итоги.
+function calcPay(a) {
+  const r1 = v => a.round1c ? Math.round(v) : Math.round(v * 100) / 100;
+  const meta = POS[a.pos], norm = meta.norm;
+  const auto = a.edu === 'tech' ? 'B3' : a.edu === 'mid' ? 'B4' : (a.pos === 'college' ? 'B1' : 'B2');
+  const reg = (a.reg && a.reg !== 'auto') ? a.reg : auto;
+  const step = reg === 'B1' ? 4 : (CAT_STEP[a.cat] || 4);
+  const coeff = COEFF[reg][step][a.exp];
+  const base = r1(BDO * coeff * meta.mult);
+  const hours = pos0(a.hours), normDays = Math.max(1, numOf(a.normDays)), worked = a.full || String(a.workedDays).trim() === '' ? normDays : pos0(a.workedDays);
+  const dr = worked / normDays, catPct = Number(a.cat), small = a.small ? 0.5 : 1;
+  const L = [];
+  const add = (id, label, short, val) => L.push({ id, label, short, val, type: 'add' });
+  const pc = v => Math.round(v * 100);
+  const hz = String(hours).replace('.', ',');
+
+  let staffRaw = 0, subRaw = 0;
+  const nvpRate = a.pos === 'nvp' ? pos0(a.nvpRate) : 0;
+  const hoursRaw = base * (hours / norm) * dr;
+  if (a.pos === 'nvp') {
+    staffRaw = base * nvpRate * dr;
+    if (r1(staffRaw) > 0) add('hours', t(`Оклад по дням (НВиТП, ${nvpRate} ст.)`, `Күндер бойынша айлықақы (АӘжТД, ${nvpRate} ст.)`), t('Оклад организатора НВиТП', 'АӘжТД ұйымдастырушысының айлықақысы'), r1(staffRaw));
+    if (r1(hoursRaw) > 0) add('hours', t(`Оклад по часам (НВП, ${hours} ч / ${norm} ч)`, `Сағаттар бойынша айлықақы (АӘД, ${hours} сағ / ${norm} сағ)`), t(`Оклад за часы (${hz} ч при норме ${norm})`, `Сағаттар үшін айлықақы (${hz} сағ, норма ${norm})`), r1(hoursRaw));
+  } else add('hours', t(`Должностной оклад за нагрузку (${hours} ч / ${norm} ч)`, `Жүктеме бойынша лауазымдық айлықақы (${hours} сағ / ${norm} сағ)`), t(`Оклад за ${hz} ч при норме ${norm} ч`, `${hz} сағат үшін айлықақы (норма ${norm} сағ)`), r1(hoursRaw));
+
+  const sub = pos0(a.subHours), over = pos0(a.overHours), mh = (norm / 5) * normDays;
+  if (sub > 0) { subRaw = (base / mh) * sub; add('subs', t(`Оплата разовых часов замены (${sub} ч)`, `Бір реттік алмастыру сағаттарының ақысы (${sub} сағ)`), t(`Замена уроков (${String(sub).replace('.', ',')} ч)`, `Сабақ алмастыру (${String(sub).replace('.', ',')} сағ)`), r1(subRaw)); }
+  const DO = staffRaw + hoursRaw + subRaw, teach = hoursRaw + subRaw;
+  if (over > 0) add('subs', t(`Доплата за работу в выходные / ночные / сверхурочные (50% ДО, ${over} ч)`, `Демалыс / түнгі / үстеме жұмыс үшін қосымша ақы (ЛА 50%, ${over} сағ)`), t(`Выходные, ночные, сверхурочные (${String(over).replace('.', ',')} ч)`, `Демалыс, түнгі, үстеме жұмыс (${String(over).replace('.', ',')} сағ)`), r1((base / mh) * over * 0.5));
+  if (catPct > 0 && DO > 0) add('cat', t(`Доплата за квалификационную категорию (${pc(catPct)}% от ДО)`, `Біліктілік санаты үшін қосымша ақы (ЛА-дан ${pc(catPct)}%)`), t(`За категорию, ${pc(catPct)} % оклада`, `Санат үшін, айлықақының ${pc(catPct)} %-ы`), r1(DO * catPct));
+  if (a.renewed && teach > 0) add('renewed', t('Доплата за обновлённое содержание (30% от ДО)', 'Жаңартылған мазмұн үшін қосымша ақы (ЛА-дан 30%)'), t('Обновлённая программа, 30 % оклада', 'Жаңартылған мазмұн, айлықақының 30 %-ы'), r1(teach * 0.30));
+  if (a.gym && DO > 0) add('gym', t('Особые условия труда / гимназия / лицей (10% от ДО)', 'Ерекше еңбек жағдайлары / гимназия / лицей (ЛА-дан 10%)'), t('Гимназия, лицей, особые условия, 10 %', 'Гимназия, лицей, ерекше жағдайлар, 10 %'), r1((a.pos === 'nvp' && a.nvpBase === 'staff' ? staffRaw : DO) * 0.10));
+  if (a.eco && DO > 0) add('eco', t(`Экологическая надбавка — зона экол. бедствия (${pc(a.ecoV)}% от ДО)`, `Экологиялық үстемеақы — экологиялық апат аймағы (ЛА-дан ${pc(a.ecoV)}%)`), t(`Экологическая надбавка, ${pc(a.ecoV)} %`, `Экологиялық үстемеақы, ${pc(a.ecoV)} %`), r1(DO * Number(a.ecoV)));
+  if (a.deficit && DO > 0) add('deficit', t('Доплата привлечённым педагогам в дефицитный регион (150% от ДО)', 'Тапшы өңірге тартылған педагогтерге қосымша ақы (ЛА-дан 150%)'), t('Привлечение в регион, 150 %', 'Тапшы өңірге тарту, 150 %'), r1(DO * 1.5));
+
+  const tag = a.small ? t(' [класс < 15 чел.: −50%]', ' [сыныпта < 15 оқушы: −50%]') : '', half = a.small ? t(', класс меньше 15', ', сыныпта 15-тен аз') : '';
+  const cp = Number(a.classG);
+  if (cp > 0) add('classG', t(`Классное руководство (${(cp * small * 100).toFixed(0)}% БДО${tag})`, `Сынып жетекшілігі (БЛА ${(cp * small * 100).toFixed(0)}%${tag})`), t('Классное руководство', 'Сынып жетекшілігі') + half, r1(BDO * cp * small * dr));
+  const load = a.pos === 'nvp' ? nvpRate + hours / norm : hours / norm;
+  const ls = load.toFixed(3).replace(/\.?0+$/, '');
+  if (NB[a.nb]) {
+    const [p, fixed] = NB[a.nb], nl = fixed ? 1 : Math.min(hours / norm, 3);
+    add('nb', t(`Проверка тетрадей (${(p * small * 100).toFixed(0)}% БДО${fixed ? '' : ` × ${hours}/${norm} ч`}${tag})`, `Дәптер тексеру (БЛА ${(p * small * 100).toFixed(0)}%${fixed ? '' : ` × ${hours}/${norm} сағ`}${tag})`), t('Проверка тетрадей', 'Дәптер тексеру') + half, r1(BDO * p * small * nl * dr));
+  }
+  const cb = Number(a.cab);
+  if (cb > 0) add('cab', t(`Заведование кабинетом / мастерской (${pc(cb)}% БДО)`, `Кабинетті / шеберхананы меңгеру (БЛА ${pc(cb)}%)`), t('Заведование кабинетом', 'Кабинетті меңгеру'), r1(BDO * cb * dr));
+  if (a.master) add('master', t('Доплата за степень магистра (10 МРП)', 'Магистр дәрежесі үшін қосымша ақы (10 АЕК)'), t('Степень магистра', 'Магистр дәрежесі'), r1(10 * MRP * dr));
+  if (a.mentor) add('mentor', t('Наставничество молодого специалиста (100% БДО)', 'Жас маманға тәлімгерлік (БЛА 100%)'), t('Наставничество', 'Тәлімгерлік'), r1(BDO * dr));
+  if (a.oop) { const oh = pos0(a.oopHours) || hours; add('oop', t(`Работа с детьми с ООП (40% БДО × ${oh}/${norm} ч)`, `ЕБҚ бар балалармен жұмыс (БЛА 40% × ${oh}/${norm} сағ)`), t('Дети с особыми потребностями (ООП)', 'Ерекше қажеттілігі бар балалар (ЕБҚ)'), r1(BDO * 0.40 * Math.min(1.5, oh / norm) * dr)); }
+  if (a.rad) add('rad', t(`Доплата за территорию радиационного риска (${Number(a.radV)} МРП)`, `Радиациялық қатер аумағы үшін қосымша ақы (${Number(a.radV)} АЕК)`), t('Территория радиационного риска', 'Радиациялық қатер аумағы'), r1(Number(a.radV) * MRP * dr));
+  if (a.stem) add('stem', t('Преподавание предметов STEM на английском языке (200% БДО)', 'STEM пәндерін ағылшын тілінде оқыту (БЛА 200%)'), t('Предметы на английском языке', 'Ағылшын тіліндегі пәндер'), r1(BDO * 2 * dr));
+  if (a.sport) add('sport', t('Ведение внеурочных спортивных занятий (100% БДО)', 'Сабақтан тыс спорт сабақтарын жүргізу (БЛА 100%)'), t('Внеурочные спортивные занятия', 'Сабақтан тыс спорт сабақтары'), r1(BDO * dr));
+  if (a.deep) add('deep', t(`Профильные предметы (${pc(a.deepV)}% БДО × ${ls} ст.)`, `Бейіндік пәндер (БЛА ${pc(a.deepV)}% × ${ls} мөлшерлеме)`), t('Профильный предмет', 'Бейіндік пән'), r1(BDO * Number(a.deepV) * load * dr));
+  if (a.library) add('library', t(`Работа с библиотечным фондом учебников (30% БДО × ${ls} ст.)`, `Оқулықтардың кітапханалық қорымен жұмыс (БЛА 30% × ${ls} мөлшерлеме)`), t('Библиотечный фонд учебников', 'Оқулықтардың кітапхана қоры'), r1(BDO * 0.30 * load * dr));
+  if (a.rural && DO > 0) add('rural', t('Работа в сельской местности (25% от ДО)', 'Ауылдық жерде жұмыс істеу (ЛА-дан 25%)'), t('Работа в селе, 25 % оклада', 'Ауылда жұмыс, айлықақының 25 %-ы'), r1(DO * 0.25));
+  if (a.other && pos0(a.otherV) > 0) add('other', t('Прочие ежемесячные доплаты / премии', 'Өзге ай сайынғы қосымша ақылар / сыйлықақылар'), t('Прочие доплаты и премии', 'Өзге қосымша ақылар мен сыйлықақылар'), r1(pos0(a.otherV)));
+
+  const gross = L.reduce((s, x) => s + x.val, 0);
+  const std = a.tax === 'no';
+  const opv = std ? r1(Math.min(gross, 50 * MZP) * 0.10) : 0, vosms = std ? r1(Math.min(gross, 10 * MZP) * 0.02) : 0;
+  const ipn = r1(Math.max(0, gross - opv - vosms - (a.deduct ? 30 * MRP : 0)) * 0.10);
+  const union = a.union ? r1(gross * 0.01) : 0, debt = pos0(a.debt);
+  const cut = (short, val) => { if (val > 0) L.push({ id: 'tax', label: short, short, val, type: 'sub' }); };
+  cut(t('Пенсионный взнос (ОПВ), 10 %', 'Зейнетақы жарнасы (МЗЖ), 10 %'), opv);
+  cut(t('Медицинское страхование (ВОСМС), 2 %', 'Медициналық сақтандыру (МӘМС), 2 %'), vosms);
+  cut(t('Подоходный налог (ИПН), 10 %', 'Жеке табыс салығы (ЖТС), 10 %'), ipn);
+  cut(t('Профсоюз, 1 %', 'Кәсіподақ, 1 %'), union);
+  cut(t('Долг или аванс с прошлого месяца', 'Өткен айдан берешек немесе аванс'), debt);
+  const ded = opv + vosms + ipn + union;
+  return { reg, step, coeff, base, hours, norm, normDays, worked, gross, ded, debt, net: Math.max(0, gross - ded - debt), lines: L };
+}
+
+// Отпускные: Правила № 908, п. 7–9. Рабочие дни берутся из календаря, но их можно вписать вручную.
+const vacDays = a => {
+  const S = Cal.parse(a.vStart) || Cal.parse(Cal.defStart()), months = Math.min(12, Math.max(1, Math.round(numOf(a.vMonths)) || 12));
+  return { S, months, lv: Cal.leave(S, 56), pr: Cal.period(S, months) };
+};
+function calcVac(a, pay) {
+  const r1 = v => a.round1c ? Math.round(v) : Math.round(v * 100) / 100;
+  const { months, lv, pr } = vacDays(a);
+  const own = (v, auto) => numOf(v) > 0 ? Math.max(1, Math.round(numOf(v))) : auto;
+  const pd = own(a.vPd, pr.days), wd = own(a.vWd, lv.wd);
+  const avg = a.vSync ? pay.gross : pos0(a.vAvg);
+  const earn = Math.round(avg * months * 100) / 100, daily = Math.round(earn / pd * 100) / 100;
+  const vp = r1(daily * wd);
+  return { avg, months, pd, wd, from: Cal.dmy(lv.S), to: Cal.dmy(lv.E), earn, daily, pay: vp, health: pay.base, total: vp + pay.base };
+}
+
+// =========================================================================
+// СПИСКИ И ОТВЕТЫ
+// =========================================================================
+const L = {
+  pos: [['Должность', 'Лауазым'], [
+    ['teacher', 'Учитель школы', 'Мектеп мұғалімі'],
+    ['preschool', 'Воспитатель детсада, предшколы', 'Балабақша, мектепалды тәрбиешісі'],
+    ['college', 'Педагог колледжа, допобразования', 'Колледж, қосымша білім педагогі'],
+    ['nvp', 'Организатор НВиТП в школе', 'Мектептегі АӘжТД ұйымдастырушысы'],
+    ['educator25', 'Воспитатель детдома, спецорг.', 'Балалар үйі, арнаулы ұйым тәрбиешісі'],
+    ['educator30', 'Воспитатель интерната, общежития', 'Интернат, жатақхана тәрбиешісі']]],
+  edu: [['Образование', 'Білімі'], [
+    ['high', 'Высшее', 'Жоғары'],
+    ['tech', 'Среднее специальное', 'Техникалық және кәсіптік'],
+    ['mid', 'Среднее', 'Орта']]],
+  exp: [['Педагогический стаж', 'Педагогикалық өтіл'], [
+    ['0', 'До 1 года', '1 жылға дейін'],
+    ['1', 'От 1 до 2 лет', '1 жылдан 2 жылға дейін'],
+    ['2', 'От 2 до 3 лет', '2 жылдан 3 жылға дейін'],
+    ['3', 'От 3 до 5 лет', '3 жылдан 5 жылға дейін'],
+    ['5', 'От 5 до 7 лет', '5 жылдан 7 жылға дейін'],
+    ['7', 'От 7 до 10 лет', '7 жылдан 10 жылға дейін'],
+    ['10', 'От 10 до 13 лет', '10 жылдан 13 жылға дейін'],
+    ['13', 'От 13 до 16 лет', '13 жылдан 16 жылға дейін'],
+    ['16', 'От 16 до 20 лет', '16 жылдан 20 жылға дейін'],
+    ['20', 'От 20 до 25 лет', '20 жылдан 25 жылға дейін'],
+    ['25', 'Больше 25 лет', '25 жылдан астам']]],
+  cat: [['Категория', 'Санат'], [
+    ['0', 'Без категории', 'Санатсыз'],
+    ['0.30', 'Педагог-модератор', 'Педагог-модератор'],
+    ['0.35', 'Педагог-эксперт', 'Педагог-сарапшы'],
+    ['0.40', 'Педагог-исследователь', 'Педагог-зерттеуші'],
+    ['0.50', 'Педагог-мастер', 'Педагог-шебер']]],
+  classG: [['Классное руководство', 'Сынып жетекшілігі'], [
+    ['0', 'Нет', 'Жоқ'],
+    ['0.50', '1–4 классы', '1–4 сыныптар'],
+    ['0.60', '5–11 классы, куратор', '5–11 сыныптар, куратор']]],
+  nb: [['Проверка тетрадей', 'Дәптер тексеру'], [
+    ['0', 'Нет', 'Жоқ'],
+    ['p14', 'Учитель 1–4 классов', '1–4 сынып мұғалімі'],
+    ['p14lang', 'Второй язык, 1–4', 'Екінші тіл, 1–4'],
+    ['lang', 'Языки и литература, 5–11', 'Тілдер мен әдебиет, 5–11'],
+    ['math', 'Математика и др., 5–11', 'Математика және т. б., 5–11']]],
+  cab: [['Заведование кабинетом', 'Кабинетті меңгеру'], [
+    ['0', 'Нет', 'Жоқ'],
+    ['0.20', 'Кабинет в школе', 'Мектептегі кабинет'],
+    ['0.25', 'Кабинет в колледже', 'Колледждегі кабинет'],
+    ['0.30', 'Комбинированная мастерская', 'Аралас шеберхана']]],
+  tax: [['Вы пенсионер?', 'Сіз зейнеткерсіз бе?'], [
+    ['no', 'Нет', 'Жоқ'],
+    ['age', 'Да, по возрасту', 'Иә, жасы бойынша'],
+    ['mil', 'Да, по выслуге лет', 'Иә, еңбек сіңірген жылдары үшін']]],
+  ecoV: [['Зона', 'Аймақ'], [
+    ['0.50', 'Катастрофа, 50 %', 'Апат аймағы, 50 %'],
+    ['0.30', 'Кризис, 30 %', 'Дағдарыс аймағы, 30 %'],
+    ['0.20', 'Предкризисная, 20 %', 'Дағдарыс алдындағы, 20 %']]],
+  radV: [['Зона', 'Аймақ'], [
+    ['2.00', 'Чрезвычайный риск', 'Төтенше қатер'],
+    ['1.75', 'Максимальный риск', 'Ең жоғары қатер'],
+    ['1.50', 'Повышенный риск', 'Жоғары қатер'],
+    ['1.25', 'Минимальный риск', 'Ең төменгі қатер'],
+    ['1.00', 'Льготный статус', 'Жеңілдікті мәртебе']]],
+  deepV: [['Организация', 'Ұйым'], [
+    ['0.20', 'Гимназия или лицей', 'Гимназия немесе лицей'],
+    ['0.40', 'Для одарённых детей', 'Дарынды балалар мектебі']]],
+  nvpBase: [['Доплата 10 % за гимназию', 'Гимназия үшін 10 % қосымша ақы'], [
+    ['staff', 'От ставки, как в 1С', 'Мөлшерлемеден, 1С-тегідей'],
+    ['all', 'От ставки и часов', 'Мөлшерлеме мен сағаттан']]],
+  reg: [['Звено реестра', 'Тізілім буыны'], [
+    ['auto', 'Определить само', 'Автоматты анықтау'],
+    ['B2', 'B2, высшее', 'B2, жоғары'],
+    ['B1', 'B1, колледж', 'B1, колледж'],
+    ['B3', 'B3, ТиПО', 'B3, ТжКБ'],
+    ['B4', 'B4, среднее', 'B4, орта']]]
+};
+// Доплаты, которые бывают не у всех: название и пояснение на двух языках
+const X = {
+  renewed: [['Обновлённое содержание образования', 'Білім берудің жаңартылған мазмұны'], ['30 % оклада за учебные часы', 'Оқу сағаттары айлықақысының 30 %-ы']],
+  rural: [['Работа в сельской местности', 'Ауылдық жерде жұмыс'], ['25 % оклада', 'Айлықақының 25 %-ы']],
+  gym: [['Гимназия, лицей или особые условия труда', 'Гимназия, лицей немесе ерекше еңбек жағдайлары'], ['10 % оклада', 'Айлықақының 10 %-ы']],
+  master: [['Степень магистра', 'Магистр дәрежесі'], ['43 250 ₸, научно-педагогическое направление', '43 250 ₸, ғылыми-педагогикалық бағыт']],
+  mentor: [['Наставничество молодого педагога', 'Жас педагогке тәлімгерлік'], ['17 697 ₸', '17 697 ₸']],
+  oop: [['Дети с особыми потребностями (ООП)', 'Ерекше қажеттілігі бар балалар (ЕБҚ)'], ['Нужно заключение ПМПК', 'ПМПК қорытындысы қажет']],
+  deep: [['Профильный предмет', 'Бейіндік пән'], ['Гимназия, лицей, спецшкола', 'Гимназия, лицей, арнаулы мектеп']],
+  stem: [['Предмет на английском языке', 'Ағылшын тіліндегі пән'], ['35 394 ₸: физика, химия, биология, информатика', '35 394 ₸: физика, химия, биология, информатика']],
+  sport: [['Внеурочные спортивные занятия', 'Сабақтан тыс спорт сабақтары'], ['17 697 ₸, для учителей физкультуры', '17 697 ₸, дене шынықтыру мұғалімдеріне']],
+  library: [['Библиотечный фонд учебников', 'Оқулықтардың кітапхана қоры'], ['5 309 ₸ за полную ставку', 'Толық мөлшерлемеге 5 309 ₸']],
+  eco: [['Зона экологического бедствия', 'Экологиялық апат аймағы'], ['Приаралье, от 20 до 50 % оклада', 'Арал өңірі, айлықақының 20–50 %-ы']],
+  rad: [['Зона радиационного риска', 'Радиациялық қатер аймағы'], ['От 4 325 до 8 650 ₸', '4 325 ₸-ден 8 650 ₸-ге дейін']],
+  deficit: [['Привлечение в регион с нехваткой учителей', 'Мұғалім тапшы өңірге тарту'], ['150 % оклада, по спецпрограмме', 'Айлықақының 150 %-ы, арнайы бағдарлама']],
+  other: [['Другая доплата или премия', 'Басқа қосымша ақы немесе сыйлықақы'], ['Сумму впишете сами', 'Сомасын өзіңіз жазасыз']]
+};
+
+// Ответы педагога. Пустая форма:
+const BLANK = {
+  pos: null, edu: null, exp: null, cat: null, hours: '', month: null, normDays: 0, full: true, workedDays: '', subHours: '', overHours: '', nvpRate: '1', nvpBase: 'staff',
+  classG: '0', nb: '0', cab: '0', small: false, renewed: false, master: false, mentor: false, oop: false, oopHours: '', stem: false, deep: false, deepV: '0.20', sport: false, library: false, other: false, otherV: '',
+  rural: false, gym: false, eco: false, ecoV: '0.30', rad: false, radV: '1.00', deficit: false, tax: 'no', deduct: true, union: false, debt: '', round1c: true, reg: 'auto',
+  vac: false, vSync: true, vStart: Cal.defStart(), vMonths: '12', vAvg: '', vPd: '', vWd: '', stSchool: '', stDirector: '', stTeacher: ''
+};
+const MON = [['январь', 'қаңтар'], ['февраль', 'ақпан'], ['март', 'наурыз'], ['апрель', 'сәуір'], ['май', 'мамыр'], ['июнь', 'маусым'], ['июль', 'шілде'], ['август', 'тамыз'], ['сентябрь', 'қыркүйек'], ['октябрь', 'қазан'], ['ноябрь', 'қараша'], ['декабрь', 'желтоқсан']];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+// Последние 12 месяцев, первым текущий
+L.month = [['Месяц расчёта', 'Есеп айы'], Array.from({ length: 12 }, (_, i) => { const d = new Date(), x = new Date(d.getFullYear(), d.getMonth() - i, 1), y = x.getFullYear(), m = x.getMonth(); return [y + '-' + m, cap(MON[m][0]) + ' ' + y, cap(MON[m][1]) + ' ' + y]; })];
+function setMonth(a, v) { a.month = v; const [y, m] = v.split('-').map(Number); a.normDays = Cal.norm(y, m); }
+const blank = () => { const a = Object.assign({}, BLANK); setMonth(a, L.month[1][0][0]); return a; };
+
+// Ответы хранятся только в этом браузере (см. Политику, п. 3.1). Имена и организация из заявления не сохраняются.
+const FORM_KEY = 'trf_form', PRIVATE = ['stSchool', 'stDirector', 'stTeacher'];
+let A = blank();
+const UI = { big: false, err: false, code: '', codeErr: '', busy: false, codeOpen: false };
+function load() {
+  let s = null; try { s = JSON.parse(trfStore(FORM_KEY) || 'null'); } catch (e) {}
+  if (!s || !s.A) return;
+  UI.big = !!s.big;
+  Object.keys(BLANK).forEach(k => {
+    const v = s.A[k]; if (v == null || (k !== 'normDays' && typeof v !== typeof (BLANK[k] == null ? '' : BLANK[k]))) return;
+    if (L[k] && !L[k][1].some(o => o[0] === v)) return;
+    A[k] = v;
+  });
+  if (A.month !== s.A.month) setMonth(A, A.month);
+}
+function keep() { const a = Object.assign({}, A); PRIVATE.forEach(k => delete a[k]); trfStore(FORM_KEY, JSON.stringify({ A: a, big: UI.big })); }
+const isBlank = () => { const b = blank(); return Object.keys(b).every(k => A[k] === b[k]); };
+
+// Без этих пяти ответов посчитать нельзя. Организатор НВиТП может не вести часы: у него есть ставка.
+const NEED = [['pos', 'должность', 'лауазым'], ['edu', 'образование', 'білім'], ['exp', 'стаж', 'өтіл'], ['cat', 'категорию', 'санат'], ['hours', 'часы в неделю', 'апталық сағат']];
+const missing = () => NEED.filter(([k]) => k === 'hours' ? !(numOf(A.hours) > 0 || (A.pos === 'nvp' && numOf(A.nvpRate) > 0)) : !A[k]);
+const result = () => missing().length ? null : calcPay(A);
+
+// =========================================================================
+// НАДПИСИ И ПОЛЯ
+// =========================================================================
+const ru = n => String(n).replace('.', ',');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const nbsp = s => String(s).replace(/(\d) (?=[\d₸%]|ч(?![а-яё])|сағ(?![а-яё]))/g, '$1 ');
+const plural = (n, a, b, c) => { const m = Math.abs(n) % 100, k = m % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c; };
+const fmt = v => ((Number.isInteger(v) ? v.toLocaleString('ru-RU') : v.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) + ' ₸').replace(/ /g, ' ');
+// До оплаты ни одна рассчитанная сумма не попадает на страницу
+const M = (id, v, minus) => Pro.on() ? `<span class="m" data-m="${esc(id)}">${minus && v ? '− ' : ''}${fmt(v)}</span>` : '';
+const monthOf = () => { const [y, m] = A.month.split('-').map(Number); return t(MON[m][0] + ' ' + y + ' года', y + ' жылғы ' + MON[m][1] + ' айы'); };
+
+const title = k => t(L[k][0][0], L[k][0][1]);
+const val = k => {
+  if (k === 'workedDays' && A.full) return A.normDays;
+  if (k === 'vPd') return A.vPd || vacDays(A).pr.days;
+  if (k === 'vWd') return A.vWd || vacDays(A).lv.wd;
+  return A[k];
+};
+const ERR = { pos: ['Выберите должность', 'Лауазымды таңдаңыз'], edu: ['Выберите образование', 'Білімді таңдаңыз'], exp: ['Выберите стаж', 'Өтілді таңдаңыз'], cat: ['Выберите категорию', 'Санатты таңдаңыз'], hours: ['Укажите часы в неделю', 'Апталық сағатты көрсетіңіз'] };
+const isBad = k => UI.err && missing().some(m => m[0] === k);
+const inv = k => isBad(k) ? ' aria-invalid="true"' : '';
+const named = n => n ? ` aria-label="${n}"` : '';
+const sel = (k, name) => `<span class="sel"><select id="${k}" data-k="${k}"${named(name)}${inv(k)}>${A[k] == null ? `<option value="" selected disabled>${t('Выберите', 'Таңдаңыз')}</option>` : ''}${L[k][1].map(o => `<option value="${o[0]}"${A[k] === o[0] ? ' selected' : ''}>${nbsp(t(o[1], o[2]))}</option>`).join('')}</select></span>`;
+const num = (k, step = 1, name = '', ph = '0') => `<span class="num"><button type="button" data-step="${k}:-${step}" aria-label="${t('Уменьшить', 'Азайту')}">−</button><input type="text" id="${k}" data-k="${k}" inputmode="decimal" autocomplete="off" placeholder="${ph}" value="${esc(ru(val(k)))}"${named(name)}${inv(k)}><button type="button" data-step="${k}:${step}" aria-label="${t('Увеличить', 'Көбейту')}">+</button></span>`;
+const money = (k, name = '') => `<span class="num tg"><input type="text" id="${k}" data-k="${k}" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(ru(A[k]))}"${named(name)}><i>₸</i></span>`;
+const txt = (k, ph = '') => `<input type="text" class="txt" id="${k}" data-k="${k}" value="${esc(A[k])}" placeholder="${esc(ph)}" autocomplete="off">`;
+const date = k => `<input class="txt" type="date" id="${k}" data-k="${k}" value="${esc(A[k])}">`;
+const fld = (k, label, control, hint = '', cls = '') => `<div class="f ${cls}${isBad(k) ? ' err' : ''}"><label for="${k}">${label}</label>${control}<p class="h${isBad(k) ? ' bad' : ''}" id="h-${k}">${isBad(k) ? t(ERR[k][0], ERR[k][1]) : hint}</p></div>`;
+const fsel = (k, hint, cls) => fld(k, title(k), sel(k), hint, cls);
+const chk = (k, name, note) => `<label class="chk"><input type="checkbox" id="c-${k}" data-k="${k}"${A[k] ? ' checked' : ''}><span class="bx" aria-hidden="true"></span><span><span class="ct">${name}</span>${note ? `<span class="cs">${nbsp(note)}</span>` : ''}</span></label>`;
+const btn = (name, attr, cls = '') => `<button type="button" class="btn ${cls}" ${attr}>${name}</button>`;
+const link = (name, attr) => `<button type="button" class="lnk" ${attr}>${name}</button>`;
+const ext = (name, href, cls = '') => `<a href="${href}" target="_blank" rel="noopener"${cls ? ` class="${cls}"` : ''}>${name}</a>`;
+// Поле, которое появляется вместе с отмеченной доплатой
+const extra = k => {
+  if (k === 'oop') { const n = t('Часов в неделю в классах с ООП', 'ЕБҚ бар сыныптардағы апталық сағат'); return [n, num('oopHours', 1, n, t('Все', 'Бәрі'))]; }
+  if (k === 'other') { const n = t('Сумма в месяц', 'Айлық сома'); return [n, money('otherV', n)]; }
+  return L[k + 'V'] ? [title(k + 'V'), sel(k + 'V', title(k + 'V'))] : null;
+};
+const ico = (p, s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const IC = { ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>' };
+
+const normHint = () => A.pos ? `${t('Норма', 'Норма')} ${POS[A.pos].norm} ${t(plural(POS[A.pos].norm, 'час', 'часа', 'часов'), 'сағат')}${A.pos === 'nvp' ? t(', кроме ставки организатора', ', ұйымдастырушы мөлшерлемесінен бөлек') : ''}` : t('По тарификации', 'Тарификация бойынша');
+const dayHint = () => !A.full && numOf(A.workedDays) > numOf(A.normDays) ? `<span class="bad">${t('Больше, чем рабочих дней:', 'Жұмыс күнінен көп:')} ${ru(A.normDays)}</span>` : `${t('Рабочих дней в месяце:', 'Айдағы жұмыс күні:')} ${ru(A.normDays)}`;
+// Подсказки из календаря пятидневки
+const vacHint = {
+  vStart: () => {
+    const { lv } = vacDays(A), far = lv.S.getFullYear() < 2025 || lv.E.getFullYear() > 2027;
+    return `${t(`По ${Cal.dmy(lv.E)} включительно.`, `${Cal.dmy(lv.E)} қоса алғанда.`)}${lv.ex.length ? ' ' + t('Продлён на праздники: ', 'Мерекелерге ұзартылды: ') + lv.ex.map(Cal.dmy).join(', ') + '.' : ''}${far ? ' ' + t('Календарь есть на 2025–2027 годы, для других лет праздники посчитаны приблизительно.', 'Күнтізбе 2025–2027 жылдарға бар, басқа жылдардың мерекелері шамамен есептелді.') : ''}`;
+  },
+  vPd: () => { const { pr } = vacDays(A); return t(`По календарю ${pr.a === pr.b ? pr.a : pr.a + '–' + pr.b}: ${pr.days}`, `Күнтізбе бойынша ${pr.a === pr.b ? pr.a : pr.a + '–' + pr.b}: ${pr.days}`); },
+  vWd: () => t(`По календарю: ${vacDays(A).lv.wd}`, `Күнтізбе бойынша: ${vacDays(A).lv.wd}`)
+};
+
+// =========================================================================
+// ШАПКА, ВОПРОСЫ, ПОДВАЛ
+// =========================================================================
+const mark = '<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="8"/><path d="M11 11.5h18M11 17.5h18M20 17.5V30" fill="none" stroke="#fff" stroke-width="3.6"/></svg>';
+const access = () => Pro.on() ? `<span class="open">${ico(IC.ok, 20)}${Pro.until ? t(`Доступ до ${esc(Pro.until)}`, `${esc(Pro.until)} дейін қолжетімді`) : t('Доступ открыт', 'Қолжетімділік ашық')}</span>` :
+  Pro.state === 'checking' ? `<span class="open wait" role="status">${t('Проверяем доступ…', 'Қолжетімділік тексерілуде…')}</span>` :
+  Pro.state === 'offline' ? btn(t('Проверить доступ ещё раз', 'Қолжетімділікті қайта тексеру'), 'data-act="recheck"', 'alt sm') :
+  btn(t('Ввести код', 'Код енгізу'), 'data-act="code"', 'alt sm');
+const header = () => `<header class="hd"><div class="in"><button type="button" class="logo" data-go="form">${mark}<span><b>${t('Тарификатор педагога', 'Педагог тарификаторы')}</b><small>${t('Зарплата педагогов Казахстана, 2026 год', 'Қазақстан педагогтерінің жалақысы, 2026 жыл')}</small></span></button>
+  <nav aria-label="${t('Разделы', 'Бөлімдер')}">${link(t('Расчёт', 'Есептеу'), 'data-go="form"')}${link(t('Вопросы и ответы', 'Сұрақ-жауап'), 'data-to="faq"')}${link(t('Контакты', 'Байланыс'), 'data-to="ft"')}</nav>
+  <div class="ht"><button type="button" class="aa" data-act="big" aria-pressed="${UI.big}"><span aria-hidden="true">Аа</span> ${t('Крупный текст', 'Ірі мәтін')}</button><span class="lang" role="group" aria-label="Тіл / Язык"><button type="button" lang="ru" data-lang="ru" aria-pressed="${TRF_LANG === 'ru'}">Рус</button><button type="button" lang="kk" data-lang="kk" aria-pressed="${TRF_LANG === 'kk'}">Қаз</button></span>${access()}</div></div></header>`;
+
+const FAQ = [
+  ['По каким правилам считается зарплата?', 'По постановлению Правительства РК от 31 декабря 2015 года № 1193 и Закону «О статусе педагога». В 2026 году базовый должностной оклад 17 697 ₸, месячный расчётный показатель 4 325 ₸.',
+    'Жалақы қандай ережелер бойынша есептеледі?', 'ҚР Үкіметінің 2015 жылғы 31 желтоқсандағы № 1193 қаулысы және «Педагог мәртебесі туралы» Заң бойынша. 2026 жылы базалық лауазымдық айлықақы 17 697 ₸, айлық есептік көрсеткіш 4 325 ₸.'],
+  ['Как проверить свой расчётный лист?', 'Перенесите в форму данные из тарификационного листа: должность, стаж, категорию, часы и доплаты. Отмечайте только то, что относится к вам. После оплаты сравните каждую строку расчёта с расчётным листом из бухгалтерии.',
+    'Өз есеп парағымды қалай тексеремін?', 'Тарификациялық парақтағы деректерді нысанға енгізіңіз: лауазым, өтіл, санат, сағат және қосымша ақылар. Тек өзіңізге қатыстысын белгілеңіз. Төлемнен кейін есептің әр жолын бухгалтерия берген есеп парағымен салыстырыңыз.'],
+  ['Бухгалтерия начислила меньше. Что делать?', 'Скачайте заявление на перерасчёт. В нём уже будут ваши начисления и ссылка на постановление. Впишите имя, подпишите и передайте руководителю организации.',
+    'Бухгалтерия аз есептеген. Не істеу керек?', 'Қайта есептеуге өтінішті жүктеп алыңыз. Онда есептелген сомаларыңыз бен қаулыға сілтеме дайын тұрады. Аты-жөніңізді жазып, қол қойып, ұйым басшысына тапсырыңыз.'],
+  ['Как работает код доступа?', 'Код придёт в WhatsApp в ответ на чек. Он действует один год на том устройстве, где вы ввели его в первый раз. Если считаете на школьном компьютере, введите код именно на нём.',
+    'Қолжетімділік коды қалай жұмыс істейді?', 'Код чекке жауап ретінде WhatsApp арқылы келеді. Ол алғаш енгізілген құрылғыда бір жыл жұмыс істейді. Мектеп компьютерінде есептесеңіз, кодты сол компьютерде енгізіңіз.'],
+  ['Куда попадают мои данные?', 'Стаж, часы и доплаты хранятся только в этом браузере, их стирает кнопка «Очистить форму». Имя и организация из заявления не сохраняются. На сервер отправляются только код доступа и номер устройства.',
+    'Менің деректерім қайда сақталады?', 'Өтіл, сағат және қосымша ақылар тек осы браузерде сақталады, оларды «Форманы тазалау» түймесі өшіреді. Өтініштегі аты-жөн мен ұйым атауы сақталмайды. Серверге тек қолжетімділік коды мен құрылғы нөмірі жіберіледі.']];
+const faq = () => `<section class="faq" id="faq"><h2>${t('Вопросы и ответы', 'Сұрақтар мен жауаптар')}</h2>${FAQ.map(q => `<details><summary>${t(q[0], q[2])}</summary><p>${nbsp(t(q[1], q[3]))}</p></details>`).join('')}</section>`;
+// Реквизиты берутся из TRF_SELLER, подписи из TRF_TEXTS (в конце файла)
+const footer = () => {
+  const S = TRF_SELLER, u = TRF_TEXTS[TRF_LANG].ui;
+  return `<footer class="ft" id="ft"><div class="in"><div><b>${u.site}</b><p>${t('Расчёт по постановлению № 1193. Негосударственный сервис.', '№ 1193 қаулы бойынша есеп. Мемлекеттік емес сервис.')}</p></div><div><b>${t('Продавец', 'Сатушы')}</b><p>${u.ip} «${S.name}», ${u.iin} ${S.iin}<br>${t(S.address, S.addressKk)}</p></div><div><b>${t('Поддержка', 'Қолдау')}</b><p>WhatsApp ${ext(S.phone.replace(/ /g, ' '), S.wa)}</p></div><div class="lg"><a href="#oferta" data-lgl-open="oferta">${u.oferta}</a><a href="#privacy" data-lgl-open="privacy">${u.privacy}</a><p>© 2026 ${u.ip} «${S.name}»</p></div></div></footer>`;
+};
+
+// =========================================================================
+// ТРИ ШАГА: заполнение, оплата, результат
+// =========================================================================
+const STEPS = [['form', 'Заполнение данных', 'Деректерді толтыру'], ['pay', 'Оплата и код доступа', 'Төлем және код'], ['result', 'Результат и документы', 'Нәтиже және құжаттар']];
+const steps = cur => {
+  const at = STEPS.findIndex(s => s[0] === cur), full = !missing().length;
+  const done = [cur !== 'form' && full, Pro.on(), false], can = [true, full && !Pro.on(), full && Pro.on()];
+  const name = s => s[0] === 'pay' && Bot.on() ? t('Оплата и доступ', 'Төлем және қолжетімділік') : t(s[1], s[2]);
+  return `<ol class="steps">${STEPS.map((s, i) => `<li class="${i === at ? 'now' : done[i] ? 'done' : ''}"${i === at ? ' aria-current="step"' : ''}><i aria-hidden="true">${done[i] && i !== at ? ico(IC.ok, 18) : ''}</i>${can[i] && i !== at ? link(name(s), `data-go="${s[0]}"`) : `<span>${name(s)}</span>`}</li>`).join('')}</ol>`;
+};
+const totals = r => `<dl class="tot"><div class="net"><dt>${t('К выплате на руки', 'Қолға берілетіні')}</dt><dd>${M('net', r.net)}</dd></div><div><dt>${t('Начислено', 'Есептелді')}</dt><dd>${M('gross', r.gross)}</dd></div><div><dt>${t('Удержано', 'Ұсталды')}</dt><dd>${M('ded', r.ded + r.debt, 1)}</dd></div></dl>`;
+
+function side(cur) {
+  const r = result(), m = missing();
+  let body;
+  if (cur !== 'form') body = btn(t('Изменить данные', 'Деректерді өзгерту'), 'data-go="form"', 'wide alt');
+  else {
+    body = Pro.on() && r ? totals(r) + btn(t('К результату и документам', 'Нәтиже мен құжаттарға'), 'data-go="result"', 'wide') :
+      `${Pro.on() ? '' : `<dl class="info"><div><dt>${t('Стоимость', 'Құны')}</dt><dd>${t('1\u00a0990\u00a0₸ за год', 'жылына 1\u00a0990\u00a0₸')}</dd></div><div><dt>${t('Регистрация', 'Тіркелу')}</dt><dd>${t('Не нужна', 'Қажет емес')}</dd></div></dl>`}${m.length && m.length < NEED.length ? `<p class="left">${t('Осталось указать:', 'Әлі көрсетілмеген:')} ${m.map(x => t(x[1], x[2])).join(', ')}</p>` : ''}${btn(t('Получить расчёт', 'Есепті алу'), 'data-act="submit"', 'wide')}${Pro.on() ? '' : link(t('У меня уже есть код', 'Менде код бар'), 'data-act="code"')}`;
+    if (!isBlank()) body += link(t('Очистить форму', 'Форманы тазалау'), 'data-act="clear"');
+  }
+  return `<aside class="side"><section class="card"><h2>${t('Шаги', 'Қадамдар')}</h2>${steps(cur)}${body}</section></aside>`;
+}
+
+const xrow = k => { const e = A[k] && extra(k); return `<div class="xr">${chk(k, t(X[k][0][0], X[k][0][1]), t(X[k][1][0], X[k][1][1]))}${e ? `<div class="more"><span class="ml">${e[0]}</span>${e[1]}</div>` : ''}</div>`; };
+const vacForm = () => `<div class="g3">${fld('vStart', t('Первый день отпуска', 'Демалыстың бірінші күні'), date('vStart'), vacHint.vStart())}${fld('vMonths', t('Отработано месяцев из 12', 'Жұмыс істеген айлар (12-ден)'), num('vMonths'))}<div class="f"><label${A.vSync ? '' : ' for="vAvg"'}>${t('Средняя зарплата в месяц', 'Айлық орташа жалақы')}</label>${A.vSync ? `<p class="auto">${t('Из этого расчёта', 'Осы есептен алынады')}</p>` : money('vAvg')}<p class="h">${A.vSync ? link(t('Указать свою сумму', 'Өз сомамды көрсету'), 'data-act="vown"') : link(t('Взять из этого расчёта', 'Осы есептен алу'), 'data-act="vsync"')}</p></div></div>
+  <details class="adv" id="vadv"><summary>${t('Рабочие дни для отпускных', 'Демалыс ақысына арналған жұмыс күндері')}</summary><div class="g6">${fld('vPd', t('В расчётном периоде', 'Есеп айырысу кезеңінде'), num('vPd'), vacHint.vPd(), 's3')}${fld('vWd', t('В отпуске', 'Демалыста'), num('vWd'), vacHint.vWd(), 's3')}</div></details>`;
+
+const viewForm = () => `<div class="ttl"><h1>${t('Расчёт зарплаты педагога и заявление на перерасчёт', 'Педагогтің жалақысын есептеу және қайта есептеуге өтініш')}</h1><p>${t('Укажите данные из тарификационного листа. Сервис посчитает, сколько вам должны начислить по закону, и подготовит заявление, если начислили меньше.', 'Тарификациялық парақтағы деректерді көрсетіңіз. Сервис заң бойынша сізге қанша есептелуі керек екенін шығарады және аз есептелген болса, өтініш дайындайды.')}</p></div>
+  <section class="card"><h2>${t('Должность и нагрузка', 'Лауазым және жүктеме')}</h2><div class="g6">
+    ${fsel('pos', '', 's3')}${fsel('edu', '', 's3')}${fsel('exp', '', 's3')}${fsel('cat', '', 's3')}
+    ${fld('hours', t('Часов в неделю', 'Аптасына сағат'), num('hours'), normHint(), 's2')}${fsel('month', '', 's2')}${fld('workedDays', t('Отработано дней', 'Жұмыс істелген күн'), num('workedDays'), dayHint(), 's2')}
+    ${A.pos === 'nvp' ? fld('nvpRate', t('Ставка организатора НВиТП', 'АӘжТД ұйымдастырушысының мөлшерлемесі'), num('nvpRate', 0.25), t('Обычно 1', 'Әдетте 1'), 's3') + fsel('nvpBase', '', 's3') : ''}</div></section>
+  <section class="card"><h2>${t('Доплаты', 'Қосымша ақылар')}</h2><div class="g6">
+    ${fsel('classG', '', 's3')}${fsel('nb', '', 's3')}${fsel('cab', t('Или лаборатория, мастерская', 'Немесе зертхана, шеберхана'), 's3')}<div class="s3 mid">${chk('small', t('В классе меньше 15 учеников', 'Сыныпта 15-тен аз оқушы'), t('Доплаты за класс и тетради уменьшаются вдвое', 'Сынып пен дәптер үшін қосымша ақы екі есе азаяды'))}</div>
+    ${fld('subHours', t('Замены уроков, часов за месяц', 'Сабақ алмастыру, айына сағат'), num('subHours'), '', 's3')}${fld('overHours', t('Выходные, ночные, сверхурочные часы', 'Демалыс, түнгі, үстеме сағаттар'), num('overHours'), '', 's3')}</div>
+    <h3>${t('Отметьте, что ещё относится к вам', 'Өзіңізге қатысты басқаларын белгілеңіз')}</h3><div class="xs">${Object.keys(X).map(xrow).join('')}</div></section>
+  <section class="card"><h2>${t('Удержания', 'Ұсталымдар')}</h2><div class="g6">${fsel('tax', A.tax === 'no' ? t('Удерживают ОПВ, ВОСМС и ИПН', 'МЗЖ, МӘМС және ЖТС ұсталады') : t('ОПВ и ВОСМС не удерживают', 'МЗЖ мен МӘМС ұсталмайды'), 's3')}${fld('debt', t('Долг или аванс с прошлого месяца', 'Өткен айдан берешек немесе аванс'), money('debt'), '', 's3')}</div>
+    <div class="xs"><div class="xr">${chk('deduct', t('Есть заявление на налоговый вычет', 'Салық шегеріміне өтініш бар'), t('30 МРП, по основному месту работы', '30 АЕК, негізгі жұмыс орны бойынша'))}</div><div class="xr">${chk('union', t('Состою в профсоюзе', 'Кәсіподақ мүшесімін'), t('Удерживают 1 %', '1 % ұсталады'))}</div></div>
+    <details class="adv" id="adv"><summary>${t('Настройки как в 1С', '1С-тегідей баптаулар')}</summary><div class="g6">${fsel('reg', '', 's3')}${fld('normDays', t('Рабочих дней в месяце', 'Айдағы жұмыс күндері'), num('normDays'), t('По календарю пятидневки', 'Бес күндік күнтізбе бойынша'), 's3')}</div>${chk('round1c', t('Округлять каждую строку до 1 ₸', 'Әр жолды 1 ₸-ге дейін дөңгелектеу'))}</details></section>
+  <section class="card">${chk('vac', t('Рассчитать отпускные и пособие на оздоровление', 'Демалыс ақысы мен сауықтыру жәрдемақысын есептеу'), t('Отпуск 56 календарных дней', 'Демалыс 56 күнтізбелік күн'))}${A.vac ? vacForm() : ''}</section>`;
+
+const codeBox = () => `<div class="code${UI.codeErr ? ' err' : ''}"><label for="code">${t('Код доступа', 'Қолжетімділік коды')}</label><div><input type="text" class="txt" id="code" value="${esc(UI.code)}" placeholder="TRF-AB12-CD34" maxlength="24" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="code-msg"${UI.codeErr ? ' aria-invalid="true"' : ''}><button type="button" class="btn" data-act="unlock"${UI.busy ? ' disabled' : ''}>${UI.busy ? t('Проверяем…', 'Тексерілуде…') : t('Активировать', 'Іске қосу')}</button></div><p class="h bad" id="code-msg" role="alert">${UI.codeErr}</p></div>`;
+const waLink = () => PAY_LINKS.wa + '?text=' + encodeURIComponent(t('Здравствуйте! Оплатил(а) Тарификатор 1\u00a0990\u00a0₸, отправляю чек.', 'Сәлеметсіз бе! Тарификаторға 1\u00a0990\u00a0₸ төледім, чекті жіберіп отырмын.'));
+// Оплата через бота WhatsApp: QR-код и кнопка ведут в чат с готовым сообщением «Заявка 482 913»
+const grpNum = (num, sp) => String(num).replace(/^(\d{3})(\d{3})$/, '$1' + sp + '$2');
+const botLink = num => `https://wa.me/${trfBotWa()}?text=${encodeURIComponent(t('Заявка ', 'Өтінім ') + grpNum(num, ' '))}`;
+const WA_ICON = '<path d="M4.5 19.5 5.6 16A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 9.1c.2 2.6 2.4 4.9 5.2 5.4l1.1-1.4-1.6-.9-.8.7c-1-.5-1.8-1.3-2.3-2.3l.7-.8-.9-1.6z"/>';
+function botStatus(q) {
+  if (!q) return `<div class="botst" role="status"><span class="dot" aria-hidden="true"></span><p>${t('Готовим заявку…', 'Өтінім дайындалуда…')}</p></div>`;
+  const S = {
+    wait: ['', t('Ждём чек. Расчёт откроется на этой странице сам, когда оплата будет подтверждена.', 'Чекті күтеміз. Төлем расталғанда есеп осы бетте өзі ашылады.')],
+    review: [' review', t('Чек получен, оплату подтверждает продавец, обычно в течение нескольких часов днём. Ответ придёт в WhatsApp. Страницу можно закрыть: после подтверждения расчёт откроется здесь при следующем входе.', 'Чек алынды, төлемді сатушы растайды, әдетте күндіз бірнеше сағат ішінде. Жауап WhatsApp-қа келеді. Бетті жабуға болады: расталғаннан кейін есеп келесі кіргенде осы жерде ашылады.')],
+    rejected: [' rejected', t('Чек не подошёл, бот написал в WhatsApp почему. Можно прислать другой чек.', 'Чек жарамады, бот себебін WhatsApp-қа жазды. Басқа чек жіберуге болады.')]
+  }[q.state] || ['', ''];
+  return `<div class="botst${S[0]}" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><p>${S[1]}</p></div>`;
+}
+function viewPayBot(r, a, s) {
+  const q = Bot.req, link = q ? botLink(q.num) : '';
+  const codeOpen = UI.codeOpen || !!UI.code || !!UI.codeErr;
+  return `<div class="ttl"><h1>${t('Оплата и доступ', 'Төлем және қолжетімділік')}</h1><p>${t('Один платёж открывает все расчёты на год.', 'Бір төлем барлық есептеулерді бір жылға ашады.')}${r ? ' ' + t('Ваши данные сохранены, после оплаты сразу появится результат.', 'Деректеріңіз сақталды, төлемнен кейін нәтиже бірден шығады.') : ''}</p></div>
+  <section class="card payc"><div class="qrb botq"><div class="qr">${q ? qrSvg(link, t('QR-код: чат с ботом в WhatsApp', 'QR-код: WhatsApp-тағы ботпен чат')) : `<div class="qr-wait">${t('Готовим QR-код…', 'QR-код дайындалуда…')}</div>`}</div><b>1\u00a0990\u00a0₸</b><span>${t('за год доступа', 'бір жылдық қолжетімділік')}</span></div>
+    <div><ol class="how"><li><h3>${t('Напишите боту в WhatsApp', 'WhatsApp-та ботқа жазыңыз')}</h3><p>${t('Наведите камеру телефона на QR-код или нажмите кнопку. В WhatsApp уже будет сообщение с номером заявки, нажмите «Отправить».', 'Телефон камерасын QR-кодқа бағыттаңыз немесе батырманы басыңыз. WhatsApp-та өтінім нөмірі жазылған хабарлама дайын тұрады, «Жіберу» батырмасын басыңыз.')}</p>
+      ${q ? `<a class="btn wa" href="${link}" target="_blank" rel="noopener">${ico(WA_ICON, 20)}${t('Открыть WhatsApp', 'WhatsApp-ты ашу')}</a><p class="h">${t('Номер заявки:', 'Өтінім нөмірі:')} <b class="reqno">${esc(grpNum(q.num, '\u00a0'))}</b></p>` : ''}</li>
+      <li><h3>${t('Оплатите 1\u00a0990\u00a0₸ в Kaspi', 'Kaspi арқылы 1\u00a0990\u00a0₸ төлеңіз')}</h3><p>${t('Бот пришлёт ссылку на оплату. Сумму 1\u00a0990\u00a0₸ впишите сами.', 'Бот төлем сілтемесін жібереді. 1\u00a0990\u00a0₸ сомасын өзіңіз жазыңыз.')}</p><p class="h">${TRF_TEXTS[TRF_LANG].ui.accept}</p></li>
+      <li><h3>${t('Перешлите чек боту', 'Чекті ботқа жіберіңіз')}</h3><p>${t('В Kaspi откройте чек, нажмите «Поделиться» и выберите чат с ботом в WhatsApp.', 'Kaspi-де чекті ашып, «Бөлісу» батырмасын басыңыз да, WhatsApp-тағы ботпен чатты таңдаңыз.')}</p></li></ol>
+    ${botStatus(q)}</div></section>
+  <section class="card"><details class="adv" id="havecode"${codeOpen ? ' open' : ''}><summary>${t('У меня уже есть код доступа', 'Менде қолжетімділік коды бар')}</summary>${codeBox()}<p class="h">${t('Код работает на первом устройстве, где его ввели. Доступ действует год.', 'Код алғаш енгізілген құрылғыда ғана жұмыс істейді. Қолжетімділік бір жылға беріледі.')}</p></details>
+    <p class="h help">${t(`Если что-то не получается, напишите на WhatsApp ${ext('+7 707 405 98 55', PAY_LINKS.wa)}.`, `Бірдеңе шықпаса, WhatsApp ${ext('+7 707 405 98 55', PAY_LINKS.wa)} нөміріне жазыңыз.`)}</p></section>
+  ${getCard(r, a, s)}`;
+}
+const getCard = (r, a, s) => `<section class="card"><h2>${t('Что откроется после оплаты', 'Төлемнен кейін не ашылады')}</h2><ul class="get"><li>${ico(IC.doc)}<span><b>${t(`Расчётный лист за ${monthOf()}`, `${cap(monthOf())} үшін есеп парағы`)}</b>${r ? t(`${a} ${plural(a, 'начисление', 'начисления', 'начислений')} и ${s} ${plural(s, 'удержание', 'удержания', 'удержаний')} с точными суммами`, `Нақты сомалары бар ${a} есептеу және ${s} ұсталым`) : t('Все начисления и удержания с точными суммами', 'Барлық есептеулер мен ұсталымдар нақты сомаларымен')}</span></li><li>${ico(IC.doc)}<span><b>${t('Заявление на перерасчёт', 'Қайта есептеуге өтініш')}</b>${t('Документ Word с вашими начислениями, можно сразу распечатать', 'Есептелген сомаларыңыз бар Word құжаты, бірден басып шығаруға болады')}</span></li><li>${ico(IC.doc)}<span><b>${t('Отпускные и пособие на оздоровление', 'Демалыс ақысы және сауықтыруға жәрдемақы')}</b>${t('Суммы и даты отпуска', 'Демалыс сомалары мен күндері')}</span></li></ul></section>`;
+
+function viewPay() {
+  const r = result(), a = r && r.lines.filter(l => l.type === 'add').length, s = r && r.lines.length - a;
+  if (Bot.on() && !Bot.err) return viewPayBot(r, a, s);
+  return `<div class="ttl"><h1>${t('Оплата и код доступа', 'Төлем және қолжетімділік коды')}</h1><p>${t('Один платёж открывает все расчёты на год.', 'Бір төлем барлық есептеулерді бір жылға ашады.')}${r ? ' ' + t('Ваши данные сохранены, после ввода кода сразу появится результат.', 'Деректеріңіз сақталды, код енгізілгеннен кейін нәтиже бірден шығады.') : ''}</p></div>
+  ${Bot.on() ? `<div class="botst rejected" role="status"><p>${t('Бот WhatsApp сейчас недоступен, поэтому оплата по-старому: чек отправляется продавцу, код приходит в ответ.', 'WhatsApp боты қазір қолжетімсіз, сондықтан төлем бұрынғыша: чек сатушыға жіберіледі, код жауап ретінде келеді.')}</p>${btn(t('Попробовать бота снова', 'Ботты қайта байқау'), 'data-act="botretry"', 'alt sm')}</div>` : ''}
+  <section class="card payc"><div class="qrb"><div class="qr">${qr()}</div><b>1\u00a0990\u00a0₸</b><span>${t('за год доступа', 'бір жылдық қолжетімділік')}</span></div>
+    <ol class="how"><li><h3>${t('Оплатите 1\u00a0990\u00a0₸ в Kaspi', 'Kaspi арқылы 1\u00a0990\u00a0₸ төлеңіз')}</h3><p class="onq">${t('Наведите камеру телефона на QR-код. Откроется Kaspi, впишите сумму 1\u00a0990\u00a0₸ и оплатите.', 'Телефон камерасын QR-кодқа бағыттаңыз. Kaspi ашылады, 1\u00a0990\u00a0₸ сомасын жазып, төлеңіз.')}</p><p class="onq">${t(`Без телефона можно ${ext('оплатить на сайте Kaspi', PAY_LINKS.kaspi)}.`, `Телефонсыз ${ext('Kaspi сайтында төлеуге', PAY_LINKS.kaspi)} болады.`)}</p><p class="onp">${t('В Kaspi впишите сумму 1\u00a0990\u00a0₸.', 'Kaspi-де 1\u00a0990\u00a0₸ сомасын жазыңыз.')}</p>${ext(t('Оплатить в Kaspi', 'Kaspi арқылы төлеу'), PAY_LINKS.kaspi, 'btn onp')}<p class="h">${TRF_TEXTS[TRF_LANG].ui.accept}</p></li>
+    <li><h3>${t('Отправьте чек в WhatsApp', 'Чекті WhatsApp-қа жіберіңіз')}</h3><p>${t(`На номер ${ext('+7 707 405 98 55', waLink())}. В ответ придёт код доступа.`, `${ext('+7 707 405 98 55', waLink())} нөміріне. Жауап ретінде қолжетімділік коды келеді.`)}</p></li>
+    <li><h3>${t('Введите код', 'Кодты енгізіңіз')}</h3>${codeBox()}<p class="h">${t('Код работает на первом устройстве, где его ввели. Доступ действует год.', 'Код алғаш енгізілген құрылғыда ғана жұмыс істейді. Қолжетімділік бір жылға беріледі.')}</p></li></ol></section>
+  <section class="card"><h2>${t('Что откроется после ввода кода', 'Код енгізілгеннен кейін не ашылады')}</h2><ul class="get"><li>${ico(IC.doc)}<span><b>${t(`Расчётный лист за ${monthOf()}`, `${cap(monthOf())} үшін есеп парағы`)}</b>${r ? t(`${a} ${plural(a, 'начисление', 'начисления', 'начислений')} и ${s} ${plural(s, 'удержание', 'удержания', 'удержаний')} с точными суммами`, `Нақты сомалары бар ${a} есептеу және ${s} ұсталым`) : t('Все начисления и удержания с точными суммами', 'Барлық есептеулер мен ұсталымдар нақты сомаларымен')}</span></li><li>${ico(IC.doc)}<span><b>${t('Заявление на перерасчёт', 'Қайта есептеуге өтініш')}</b>${t('Документ Word с вашими начислениями, можно сразу распечатать', 'Есептелген сомаларыңыз бар Word құжаты, бірден басып шығаруға болады')}</span></li><li>${ico(IC.doc)}<span><b>${t('Отпускные и пособие на оздоровление', 'Демалыс ақысы және сауықтыруға жәрдемақы')}</b>${t('Суммы и даты отпуска', 'Демалыс сомалары мен күндері')}</span></li></ul></section>`;
+}
+
+const payTable = r => `<table class="pay"><thead><tr><th>${t('Начислено', 'Есептелді')}</th><th>${t('Сумма', 'Сома')}</th></tr></thead><tbody>${r.lines.filter(l => l.type === 'add').map(l => `<tr><td>${nbsp(l.short)}</td><td>${M(l.label, l.val)}</td></tr>`).join('')}<tr class="sum"><td>${t('Всего начислено', 'Барлығы есептелді')}</td><td>${M('gross', r.gross)}</td></tr></tbody>
+  <thead><tr><th>${t('Удержано', 'Ұсталды')}</th><th>${t('Сумма', 'Сома')}</th></tr></thead><tbody>${r.lines.filter(l => l.type === 'sub').map(l => `<tr><td>${nbsp(l.short)}</td><td>${M(l.label, l.val, 1)}</td></tr>`).join('')}<tr class="sum"><td>${t('Всего удержано', 'Барлығы ұсталды')}</td><td>${M('ded', r.ded + r.debt, 1)}</td></tr></tbody></table>`;
+const vacRows = v => [
+  [t(`Начислено за ${v.months} мес.`, `${v.months} айда есептелгені`), v.earn],
+  [t(`Средний дневной заработок (${v.pd} раб. дн.)`, `Орташа күндік жалақы (${v.pd} жұм. күн)`), v.daily],
+  [t(`Отпускные с ${v.from} по ${v.to} (${v.wd} раб. дн.)`, `Демалыс ақысы, ${v.from} – ${v.to} (${v.wd} жұм. күн)`), v.pay],
+  [t('Пособие на оздоровление', 'Сауықтыруға жәрдемақы'), v.health],
+  [t('Всего к отпуску до удержаний', 'Демалысқа барлығы (ұсталымға дейін)'), v.total]];
+const vacTable = v => `<table class="pay"><tbody>${vacRows(v).map((x, i, a) => `<tr${i === a.length - 1 ? ' class="sum"' : ''}><td>${nbsp(x[0])}</td><td>${M('v' + i, x[1])}</td></tr>`).join('')}</tbody></table>`;
+const VAC_LAW = [
+  ['Расчёт по закону: средний дневной заработок = начисленная зарплата за 12 календарных месяцев до месяца отпуска (если работаете меньше — за отработанные месяцы) : фактические рабочие дни этого периода по балансу пятидневки; отпускные = средний дневной заработок × рабочие дни отпуска (Правила исчисления средней заработной платы № 908, п. 7–9; ТК РК, ст. 114).', 'Заң бойынша есеп: орташа күндік жалақы = демалыс айына дейінгі 12 күнтізбелік айда есептелген жалақы (аз жұмыс істесеңіз — жұмыс істеген айлар) : бес күндік баланс бойынша осы кезеңнің нақты жұмыс күндері; демалыс ақысы = орташа күндік жалақы × демалыстағы жұмыс күндері (Орташа жалақыны есептеу қағидалары № 908, 7–9-тармақтар; ҚР ЕК, 114-бап).'],
+  ['Праздничные дни в отпуск не входят и продлевают его (ТК, ст. 90). Педагогам — 56 календарных дней отпуска и пособие на оздоровление не менее 1 должностного оклада раз в год (Закон «О статусе педагога», ст. 12; ТК, ст. 88). Отпускные выплачиваются не позднее чем за 3 рабочих дня до отпуска (ТК, ст. 92). Пособие на оздоровление, больничные и разовые премии в средний заработок не входят.', 'Мереке күндері демалысқа кірмейді және оны ұзартады (ЕК, 90-бап). Педагогтерге — 56 күнтізбелік күн демалыс және жылына бір рет кемінде 1 лауазымдық айлықақы мөлшерінде сауықтыру жәрдемақысы («Педагог мәртебесі туралы» Заң, 12-бап; ЕК, 88-бап). Демалыс ақысы демалысқа дейін кемінде 3 жұмыс күні бұрын төленеді (ЕК, 92-бап). Сауықтыру жәрдемақысы, ауырғандық және біржолғы сыйлықақылар орташа жалақыға кірмейді.']];
+const nameFields = () => fld('stSchool', t('Название организации', 'Ұйымның атауы'), txt('stSchool', t('КГУ «Школа № 12»', '«№ 12 мектеп» КММ'))) + fld('stDirector', t('Директору (кому)', 'Директордың аты-жөні'), txt('stDirector', t('Иванову И. И.', 'Иванов И. И.'))) + fld('stTeacher', t('Ваше имя (от кого)', 'Сіздің аты-жөніңіз'), txt('stTeacher', t('Ивановой А. Б.', 'Иванова А. Б.')));
+const docBtns = kind => btn(t('Скачать для Word', 'Word үшін жүктеу'), `data-act="word-${kind}"`) + btn(t('Распечатать или сохранить PDF', 'Басып шығару немесе PDF сақтау'), `data-act="print-${kind}"`, 'alt');
+
+function viewResult() {
+  const r = result(), v = A.vac && calcVac(A, r);
+  return `<div class="ttl"><h1>${t(`Расчёт зарплаты за ${monthOf()}`, `${cap(monthOf())} үшін жалақы есебі`)}</h1><p>${t('Сравните каждую строку со своим расчётным листом.', 'Әр жолды өз есеп парағыңызбен салыстырыңыз.')}</p></div>
+  <section class="card"><div class="top"><span>${t('К выплате на руки', 'Қолға берілетіні')}</span><b class="huge">${M('net', r.net)}</b></div>${payTable(r)}
+    <p class="h base">${t('Оклад за ставку:', 'Бір мөлшерлеме айлықақысы:')} ${fmt(BDO)} × ${ru(r.coeff.toFixed(2))} × ${ru(POS[A.pos].mult)} = ${M('base', r.base)}. ${t(`Звено ${r.reg}-${r.step}, отработано ${ru(r.worked)} из ${ru(r.normDays)} дней.`, `${r.reg}-${r.step} буыны, ${ru(r.normDays)} күннің ${ru(r.worked)} күні жұмыс істелді.`)}</p>
+    <div class="btns">${docBtns('slip')}</div></section>
+  ${v ? `<section class="card"><h2>${t('Отпускные', 'Демалыс ақысы')}</h2>${vacTable(v)}<details class="adv" id="vlaw"><summary>${t('Как посчитаны отпускные', 'Демалыс ақысы қалай есептелді')}</summary>${VAC_LAW.map(x => `<p>${t(x[0], x[1])}</p>`).join('')}</details></section>` : ''}
+  <section class="card"><h2>${t('Заявление на перерасчёт', 'Қайта есептеуге өтініш')}</h2><p class="lead">${t('Нужно, если в вашем расчётном листе сумма меньше. Впишите имена или оставьте пустые строки и заполните их от руки.', 'Есеп парағыңыздағы сома аз болса қажет. Аты-жөндерді жазыңыз немесе бос қалдырып, қолмен толтырыңыз.')}</p>
+    <div class="g3">${nameFields()}</div><div class="btns">${docBtns('doc')}${link(t('Скопировать текст', 'Мәтінді көшіру'), 'data-act="copy"')}</div>${stDoc(r)}</section>`;
+}
+
+// =========================================================================
+// ДОКУМЕНТЫ: одна модель для экрана, печати и Word
+// =========================================================================
+function stModel(r) {
+  const g = (v, n) => v.trim() || '_'.repeat(n);
+  const items = r.lines.filter(l => l.type === 'add').map(l => ['li', `${l.label}: ${money2(l.val)}`]);
+  if (TRF_LANG === 'kk') return [
+    ['to', g(A.stSchool, 34)], ['to', `директоры ${g(A.stDirector, 12)} мырзаға/ханымға`], ['to', `педагог ${g(A.stTeacher, 24)} атынан`],
+    ['h', 'ӨТІНІШ'],
+    ['p', `Қазақстан Республикасы Үкіметінің 2015 жылғы 31 желтоқсандағы №\u00a01193 «Азаматтық қызметшілерге, мемлекеттік бюджет қаражаты есебінен ұсталатын ұйымдардың қызметкерлеріне, қазыналық кәсіпорындардың қызметкерлеріне еңбекақы төлеу жүйесі туралы» қаулысына және «Педагог мәртебесі туралы» Қазақстан Республикасының Заңына сәйкес Сізден бухгалтерияға ${monthOf()} үшін менің жалақымды тексеруді және қайта есептеуді тапсыруыңызды сұраймын.`],
+    ['p', `Менің тарификациялық деректеріме сәйкес (коэффициент ${ru(r.coeff.toFixed(2))}, базалық лауазымдық айлықақы ${money2(r.base)}, апталық норма ${r.norm} сағат болғанда оқу жүктемесі ${ru(r.hours)} сағат, ${ru(r.normDays)} жұмыс күнінің ${ru(r.worked)} күні жұмыс істелді) есептелген жалақы сомасы мынадай болуға тиіс:`],
+    ...items,
+    ['p', `Барлығы есептелді: ${money2(r.gross)}. Міндетті ұсталымдарды (${money2(r.ded)}) ескере отырып, қолға берілетін сома ${money2(r.net)} құрайды.`],
+    ['p', 'Сізден есептеулердің жазбаша түсіндірмесін беруді және айырма сомасын жалақының кезекті төлемі кезінде қосымша есептеуді сұраймын.'],
+    ['sg', 'Күні: ______________', 'Қолы: ______________']];
+  return [
+    ['to', 'Руководителю ' + g(A.stSchool, 24)], ['to', g(A.stDirector, 34)], ['to', 'от педагога ' + g(A.stTeacher, 24)],
+    ['h', 'ЗАЯВЛЕНИЕ'],
+    ['p', `Прошу Вас поручить бухгалтерии произвести проверку и перерасчёт моей заработной платы за ${monthOf()} в соответствии с Постановлением Правительства Республики Казахстан от 31 декабря 2015 года №\u00a01193 «О системе оплаты труда гражданских служащих, работников организаций, содержащихся за счёт средств государственного бюджета» и Законом РК «О статусе педагога».`],
+    ['p', `Согласно моим тарификационным данным (коэффициент ${ru(r.coeff.toFixed(2))}, базовая тарифная ставка ${money2(r.base)}, учебная нагрузка ${ru(r.hours)} ч при норме ${r.norm} ч в неделю, отработано ${ru(r.worked)} из ${ru(r.normDays)} рабочих дней), сумма начислений должна составлять:`],
+    ...items,
+    ['p', `Итого начислено: ${money2(r.gross)}. С учётом обязательных удержаний (${money2(r.ded)}) сумма к выплате составляет ${money2(r.net)}.`],
+    ['p', 'Прошу предоставить письменную расшифровку начислений и произвести доначисление разницы в ближайшую выплату заработной платы.'],
+    ['sg', 'Дата: ______________', 'Подпись: ______________']];
+}
+// Расчётный лист: начисления, удержания и, если отмечены, отпускные
+function slipModel(r) {
+  const row = l => ['row', l.short, money2(l.val)], v = A.vac && calcVac(A, r);
+  return [['h', t(`Расчёт заработной платы за ${monthOf()}`, `${cap(monthOf())} үшін жалақы есебі`)],
+    ...r.lines.filter(l => l.type === 'add').map(row), ['rowb', t('Всего начислено', 'Барлығы есептелді'), money2(r.gross)],
+    ...r.lines.filter(l => l.type === 'sub').map(row), ['rowb', t('Всего удержано', 'Барлығы ұсталды'), money2(r.ded + r.debt)], ['rowb', t('К выплате на руки', 'Қолға берілетіні'), money2(r.net)],
+    ...(v ? [['h', t('Отпускные', 'Демалыс ақысы')], ...vacRows(v).map((x, i, a) => [i === a.length - 1 ? 'rowb' : 'row', x[0], money2(x[1])])] : [])];
+}
+const docHtml = model => {
+  let out = '', rows = '';
+  const flush = () => { if (rows) out += `<table>${rows}</table>`; rows = ''; };
+  model.forEach(([k, a, b]) => {
+    if (k === 'row' || k === 'rowb') { rows += `<tr${k === 'rowb' ? ' class="sum"' : ''}><td>${esc(a)}</td><td>${esc(b)}</td></tr>`; return; }
+    flush();
+    out += k === 'h' ? `<h3>${esc(a)}</h3>` : k === 'sg' ? `<p class="sg"><span>${a}</span><span>${b}</span></p>` : `<p class="${k}">${k === 'li' ? '– ' : ''}${esc(a)}</p>`;
+  });
+  flush();
+  return `<div class="doc">${out}</div>`;
+};
+const stDoc = r => docHtml(stModel(r));
+const stText = r => stModel(r).map(([k, a, b]) => k === 'li' ? '– ' + a : k === 'h' ? '\n' + a + '\n' : k === 'sg' ? '\n' + a + '          ' + b : a).join('\n');
+
+// Файл .docx без библиотек: один документ в zip-архиве без сжатия
+function docx(model) {
+  const x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const run = (s, b) => `<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>${b ? '<w:b/>' : ''}<w:sz w:val="28"/><w:szCs w:val="28"/><w:lang w:val="${t('ru-RU', 'kk-KZ')}"/></w:rPr><w:t xml:space="preserve">${x(s)}</w:t></w:r>`;
+  const para = (ppr, r) => `<w:p><w:pPr>${ppr}</w:pPr>${r}</w:p>`;
+  const cell = (w, s, b, right, line) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${line ? '<w:tcBorders><w:bottom w:val="single" w:sz="4" w:space="0" w:color="999999"/></w:tcBorders>' : ''}</w:tcPr>${para(`<w:spacing w:before="60" w:after="60"/>${right ? '<w:jc w:val="right"/>' : ''}`, run(s, b))}</w:tc>`;
+  const table = (rows, w, line) => `<w:tbl><w:tblPr><w:tblW w:w="9354" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="${w}"/><w:gridCol w:w="${9354 - w}"/></w:tblGrid>${rows.map(([k, a, b]) => `<w:tr>${cell(w, a, k === 'rowb', 0, line)}${cell(9354 - w, b, k === 'rowb', 1, line)}</w:tr>`).join('')}</w:tbl>`;
+  let body = '', rows = [];
+  const flush = () => { if (rows.length) body += table(rows, 6600, 1); rows = []; };
+  model.forEach(m => {
+    const [k, a, b] = m;
+    if (k === 'row' || k === 'rowb') { rows.push(m); return; }
+    flush();
+    body += k === 'to' ? para('<w:spacing w:after="0"/><w:ind w:left="4536"/>', run(a)) :
+      k === 'h' ? para('<w:keepNext/><w:spacing w:before="480" w:after="240"/><w:jc w:val="center"/>', run(a, 1)) :
+      k === 'li' ? para('<w:spacing w:after="40"/><w:ind w:left="567" w:hanging="283"/>', run('– ' + a)) :
+      k === 'sg' ? para('<w:spacing w:before="360"/>', '') + table([['', a, b]], 4677) :
+      para('<w:spacing w:before="120" w:after="120"/><w:ind w:firstLine="709"/><w:jc w:val="both"/>', run(a));
+  });
+  flush(); body += '<w:p/>';
+  const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  return zip([
+    ['[Content_Types].xml', H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+    ['_rels/.rels', H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ['word/document.xml', H + `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="851" w:bottom="1134" w:left="1701" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`]]);
+}
+function zip(files) {
+  const T = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  const crc = b => { let c = 0xFFFFFFFF; for (const v of b) c = T[(c ^ v) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const le = (...p) => p.flatMap(([v, n]) => Array.from({ length: n }, (_, i) => (v >>> (8 * i)) & 255));
+  const enc = new TextEncoder(), out = [], dir = []; let at = 0;
+  for (const [name, text] of files) {
+    const n = enc.encode(name), d = enc.encode(text), c = crc(d), core = [[20, 2], [0x0800, 2], [0, 2], [0, 2], [0x21, 2], [c, 4], [d.length, 4], [d.length, 4], [n.length, 2], [0, 2]];
+    const head = new Uint8Array([...le([0x04034b50, 4], ...core), ...n]);
+    dir.push(new Uint8Array([...le([0x02014b50, 4], [20, 2], ...core, [0, 2], [0, 2], [0, 2], [0, 4], [at, 4]), ...n]));
+    out.push(head, d); at += head.length + d.length;
+  }
+  const size = dir.reduce((s, d) => s + d.length, 0);
+  return new Blob([...out, ...dir, new Uint8Array(le([0x06054b50, 4], [0, 2], [0, 2], [files.length, 2], [files.length, 2], [size, 4], [at, 4], [0, 2]))], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+
+// QR-код ссылки PAY_LINKS.kaspi. Если ссылка на оплату изменится, этот рисунок нужно заменить.
+const qr = () => `<svg viewBox="-1 -1 33 33" shape-rendering="crispEdges" role="img" aria-label="${t('QR-код для оплаты в Kaspi', 'Kaspi арқылы төлеуге арналған QR-код')}"><path fill="#fff" d="M-1-1h33v33h-33z"/><path d="M1 1h7v1h-7zM10 1h2v1h-2zM13 1h1v1h-1zM15 1h1v1h-1zM19 1h2v1h-2zM23 1h7v1h-7zM1 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM11 2h4v1h-4zM18 2h1v1h-1zM20 2h1v1h-1zM23 2h1v1h-1zM29 2h1v1h-1zM1 3h1v1h-1zM3 3h3v1h-3zM7 3h1v1h-1zM10 3h1v1h-1zM16 3h1v1h-1zM21 3h1v1h-1zM23 3h1v1h-1zM25 3h3v1h-3zM29 3h1v1h-1zM1 4h1v1h-1zM3 4h3v1h-3zM7 4h1v1h-1zM11 4h1v1h-1zM13 4h2v1h-2zM17 4h1v1h-1zM19 4h3v1h-3zM23 4h1v1h-1zM25 4h3v1h-3zM29 4h1v1h-1zM1 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM9 5h2v1h-2zM14 5h1v1h-1zM17 5h2v1h-2zM20 5h1v1h-1zM23 5h1v1h-1zM25 5h3v1h-3zM29 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM11 6h3v1h-3zM15 6h4v1h-4zM20 6h2v1h-2zM23 6h1v1h-1zM29 6h1v1h-1zM1 7h7v1h-7zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h7v1h-7zM10 8h2v1h-2zM16 8h1v1h-1zM18 8h2v1h-2zM21 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM10 9h2v1h-2zM17 9h5v1h-5zM25 9h1v1h-1zM28 9h1v1h-1zM1 10h3v1h-3zM8 10h1v1h-1zM12 10h3v1h-3zM16 10h2v1h-2zM22 10h2v1h-2zM26 10h1v1h-1zM29 10h1v1h-1zM4 11h2v1h-2zM7 11h1v1h-1zM10 11h1v1h-1zM12 11h2v1h-2zM15 11h4v1h-4zM21 11h1v1h-1zM27 11h3v1h-3zM2 12h1v1h-1zM4 12h3v1h-3zM8 12h1v1h-1zM10 12h1v1h-1zM12 12h1v1h-1zM14 12h2v1h-2zM17 12h3v1h-3zM23 12h1v1h-1zM25 12h1v1h-1zM28 12h1v1h-1zM1 13h1v1h-1zM4 13h4v1h-4zM12 13h2v1h-2zM15 13h4v1h-4zM20 13h1v1h-1zM22 13h2v1h-2zM26 13h1v1h-1zM28 13h2v1h-2zM1 14h2v1h-2zM4 14h2v1h-2zM8 14h6v1h-6zM15 14h2v1h-2zM21 14h4v1h-4zM26 14h1v1h-1zM29 14h1v1h-1zM7 15h1v1h-1zM10 15h3v1h-3zM14 15h1v1h-1zM17 15h2v1h-2zM23 15h4v1h-4zM28 15h2v1h-2zM1 16h1v1h-1zM4 16h3v1h-3zM12 16h2v1h-2zM18 16h2v1h-2zM24 16h3v1h-3zM28 16h1v1h-1zM2 17h4v1h-4zM7 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM17 17h8v1h-8zM26 17h1v1h-1zM28 17h2v1h-2zM2 18h1v1h-1zM14 18h1v1h-1zM17 18h3v1h-3zM21 18h1v1h-1zM23 18h1v1h-1zM26 18h2v1h-2zM29 18h1v1h-1zM1 19h1v1h-1zM5 19h1v1h-1zM7 19h2v1h-2zM11 19h2v1h-2zM15 19h1v1h-1zM17 19h1v1h-1zM19 19h1v1h-1zM21 19h1v1h-1zM23 19h3v1h-3zM28 19h2v1h-2zM2 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM14 20h3v1h-3zM18 20h1v1h-1zM21 20h1v1h-1zM23 20h2v1h-2zM26 20h1v1h-1zM28 20h1v1h-1zM1 21h1v1h-1zM4 21h5v1h-5zM13 21h1v1h-1zM15 21h1v1h-1zM18 21h1v1h-1zM20 21h6v1h-6zM9 22h1v1h-1zM12 22h2v1h-2zM15 22h1v1h-1zM17 22h1v1h-1zM20 22h2v1h-2zM25 22h1v1h-1zM27 22h3v1h-3zM1 23h7v1h-7zM10 23h2v1h-2zM13 23h2v1h-2zM18 23h4v1h-4zM23 23h1v1h-1zM25 23h2v1h-2zM28 23h2v1h-2zM1 24h1v1h-1zM7 24h1v1h-1zM13 24h1v1h-1zM16 24h3v1h-3zM20 24h2v1h-2zM25 24h2v1h-2zM1 25h1v1h-1zM3 25h3v1h-3zM7 25h1v1h-1zM9 25h2v1h-2zM12 25h1v1h-1zM17 25h2v1h-2zM21 25h5v1h-5zM29 25h1v1h-1zM1 26h1v1h-1zM3 26h3v1h-3zM7 26h1v1h-1zM10 26h1v1h-1zM13 26h2v1h-2zM17 26h3v1h-3zM24 26h2v1h-2zM27 26h3v1h-3zM1 27h1v1h-1zM3 27h3v1h-3zM7 27h1v1h-1zM9 27h3v1h-3zM14 27h2v1h-2zM17 27h1v1h-1zM22 27h1v1h-1zM24 27h3v1h-3zM29 27h1v1h-1zM1 28h1v1h-1zM7 28h1v1h-1zM11 28h2v1h-2zM16 28h3v1h-3zM20 28h3v1h-3zM24 28h1v1h-1zM28 28h1v1h-1zM1 29h7v1h-7zM9 29h1v1h-1zM11 29h3v1h-3zM15 29h1v1h-1zM18 29h4v1h-4zM23 29h1v1h-1zM25 29h2v1h-2zM28 29h2v1h-2z"/></svg>`;
+// QR-код для любой ссылки (уровень коррекции M, версии 1–10, режим «байты»).
+// Нужен для ссылки на чат с ботом: в ней номер заявки, поэтому готовый рисунок не подходит.
+function qrMatrix(text) {
+  const data = Array.from(new TextEncoder().encode(text));
+  const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLK = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  const raw = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; };
+  const cap = v => Math.floor(raw(v) / 8) - ECC[v] * BLK[v];
+  let ver = 1;
+  const lenBits = v => v < 10 ? 8 : 16; // длина данных: 8 бит до версии 9, дальше 16
+  while (ver <= 10 && 4 + lenBits(ver) + data.length * 8 > cap(ver) * 8) ver++;
+  if (ver > 10) return null;
+  // Данные: режим, длина, байты, конец и заполнение
+  const bits = [], put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+  put(4, 4); put(data.length, lenBits(ver)); data.forEach(b => put(b, 8));
+  const total = cap(ver) * 8;
+  put(0, Math.min(4, total - bits.length)); put(0, (8 - bits.length % 8) % 8);
+  for (let p = 0xEC; bits.length < total; p ^= 0xEC ^ 0x11) put(p, 8);
+  const words = [];
+  for (let i = 0; i < bits.length; i += 8) words.push(bits.slice(i, i + 8).reduce((a, b) => a * 2 + b, 0));
+  // Коррекция ошибок (Рид — Соломон) и перемешивание блоков
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+  const deg = ECC[ver], div = new Array(deg).fill(0);
+  div[deg - 1] = 1;
+  for (let i = 0, root = 1; i < deg; i++, root = mul(root, 2)) for (let j = 0; j < deg; j++) { div[j] = mul(div[j], root); if (j + 1 < deg) div[j] ^= div[j + 1]; }
+  const rem = d => { const r = new Array(deg).fill(0); for (const b of d) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); } return r; };
+  const nb = BLK[ver], rw = Math.floor(raw(ver) / 8), nShort = nb - rw % nb, shortLen = Math.floor(rw / nb), blocks = [];
+  for (let i = 0, k = 0; i < nb; i++) { const d = words.slice(k, k + shortLen - deg + (i < nShort ? 0 : 1)); k += d.length; const e = rem(d); if (i < nShort) d.push(0); blocks.push(d.concat(e)); }
+  const cw = [];
+  for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - deg || j >= nShort) cw.push(b[i]); });
+  // Служебные узоры
+  const n = ver * 4 + 17, M = [], F = [];
+  for (let y = 0; y < n; y++) { M.push(new Array(n).fill(false)); F.push(new Array(n).fill(false)); }
+  const fn = (x, y, d) => { M[y][x] = d; F[y][x] = true; };
+  for (let i = 0; i < n; i++) { fn(6, i, i % 2 === 0); fn(i, 6, i % 2 === 0); }
+  const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy)); if (x >= 0 && x < n && y >= 0 && y < n) fn(x, y, d !== 2 && d !== 4); } };
+  finder(3, 3); finder(n - 4, 3); finder(3, n - 4);
+  if (ver > 1) {
+    const k = Math.floor(ver / 7) + 2, step = Math.ceil((ver * 4 + 4) / (k * 2 - 2)) * 2, pos = [6];
+    for (let p = n - 7; pos.length < k; p -= step) pos.splice(1, 0, p);
+    pos.forEach((a, i) => pos.forEach((b, j) => {
+      if ((i === 0 && j === 0) || (i === 0 && j === k - 1) || (i === k - 1 && j === 0)) return;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) fn(a + dx, b + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }));
+  }
+  const format = mask => {
+    let r = mask; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    const b = ((mask << 10) | r) ^ 0x5412, bit = i => ((b >>> i) & 1) === 1;
+    for (let i = 0; i <= 5; i++) fn(8, i, bit(i));
+    fn(8, 7, bit(6)); fn(8, 8, bit(7)); fn(7, 8, bit(8));
+    for (let i = 9; i < 15; i++) fn(14 - i, 8, bit(i));
+    for (let i = 0; i < 8; i++) fn(n - 1 - i, 8, bit(i));
+    for (let i = 8; i < 15; i++) fn(8, n - 15 + i, bit(i));
+    fn(8, n - 8, true);
+  };
+  format(0);
+  if (ver >= 7) {
+    let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+    const b = (ver << 12) | r;
+    for (let i = 0; i < 18; i++) { const d = ((b >>> i) & 1) === 1, a = n - 11 + i % 3, c = Math.floor(i / 3); fn(a, c, d); fn(c, a, d); }
+  }
+  // Данные змейкой снизу вверх по два столбца
+  let bi = 0;
+  for (let right = n - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let v = 0; v < n; v++) for (let j = 0; j < 2; j++) {
+      const x = right - j, y = ((right + 1) & 2) === 0 ? n - 1 - v : v;
+      if (!F[y][x] && bi < cw.length * 8) { M[y][x] = ((cw[bi >>> 3] >>> (7 - (bi & 7))) & 1) === 1; bi++; }
+    }
+  }
+  // Маска, с которой код читается лучше всего
+  const masks = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, x => x % 3 === 0, (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0, (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+  const apply = m => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!F[y][x] && masks[m](x, y)) M[y][x] = !M[y][x]; };
+  const penalty = () => {
+    let s = 0, dark = 0;
+    const PAT = [[1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0], [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1]];
+    const line = get => {
+      for (let i = 0, run = 0, prev = null; i < n; i++) { const c = get(i); if (c === prev) { run++; if (run === 5) s += 3; else if (run > 5) s++; } else { run = 1; prev = c; } }
+      for (let i = 0; i + 11 <= n; i++) for (const p of PAT) if (p.every((v, k) => (get(i + k) ? 1 : 0) === v)) s += 40;
+    };
+    for (let y = 0; y < n; y++) line(i => M[y][i]);
+    for (let x = 0; x < n; x++) line(i => M[i][x]);
+    for (let y = 0; y < n - 1; y++) for (let x = 0; x < n - 1; x++) { const c = M[y][x]; if (c === M[y][x + 1] && c === M[y + 1][x] && c === M[y + 1][x + 1]) s += 3; }
+    M.forEach(r => r.forEach(c => { if (c) dark++; }));
+    return s + Math.max(0, Math.ceil(Math.abs(dark * 20 - n * n * 10) / (n * n)) - 1) * 10;
+  };
+  let best = 0, low = Infinity;
+  for (let m = 0; m < 8; m++) { apply(m); format(m); const p = penalty(); if (p < low) { low = p; best = m; } apply(m); }
+  apply(best); format(best);
+  return M;
+}
+const qrCache = {};
+function qrSvg(text, label) {
+  if (!qrCache[text]) {
+    const M = qrMatrix(text); if (!M) return '';
+    let d = '';
+    M.forEach((row, y) => { for (let x = 0; x < row.length;) { if (!row[x]) { x++; continue; } let w = 1; while (row[x + w]) w++; d += `M${x} ${y}h${w}v1h-${w}z`; x += w; } });
+    qrCache[text] = { n: M.length, d };
+  }
+  const q = qrCache[text];
+  return `<svg viewBox="-1 -1 ${q.n + 2} ${q.n + 2}" shape-rendering="crispEdges" role="img" aria-label="${label}"><path fill="#fff" d="M-1-1h${q.n + 2}v${q.n + 2}h-${q.n + 2}z"/><path d="${q.d}"/></svg>`;
+}
+
+// =========================================================================
+// СТРАНИЦА: шаги, события, сохранение файлов
+// =========================================================================
+const root = document.getElementById('app'), tip = document.getElementById('toast'), html = document.documentElement;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let shown = '', seen = {}, tipTimer;
+
+// Сообщение внизу экрана; act — необязательная кнопка [надпись, действие]
+function toast(text, act) {
+  tip.textContent = text; clearTimeout(tipTimer);
+  if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act[0]; b.onclick = () => { tip.classList.remove('on'); act[1](); }; tip.appendChild(b); }
+  tip.classList.add('on'); tipTimer = setTimeout(() => tip.classList.remove('on'), act ? 9000 : 5000);
+}
+
+// Шаг берётся из адреса: #/form, #/pay, #/result. Результат открывается только после проверки кода.
+const asked = () => (/^#\/(form|pay|result)$/.exec(location.hash) || [])[1] || (/^#(oferta|offer|privacy|politika)$/i.test(location.hash) ? shown : '') || 'form';
+function current() {
+  const p = asked(), full = !missing().length;
+  if (p === 'pay') return Pro.on() ? (full ? 'result' : 'form') : 'pay';
+  return p === 'result' && full && Pro.on() ? 'result' : 'form';
+}
+
+// Обновляет страницу, не трогая то, что не изменилось: поле, в котором пишут, остаётся на месте
+function patch(a, b) {
+  const x = Array.from(a.childNodes), y = Array.from(b.childNodes);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const o = x[i], n = y[i];
+    if (!n) { o.remove(); continue; }
+    if (!o) { a.appendChild(n); continue; }
+    if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName || (o.id || '') !== (n.id || '')) { a.replaceChild(n, o); continue; }
+    if (o.nodeType !== 1) { if (o.data !== n.data) o.data = n.data; continue; }
+    Array.from(o.attributes).forEach(t => { if (!n.hasAttribute(t.name) && !(t.name === 'open' && o.nodeName === 'DETAILS')) o.removeAttribute(t.name); });
+    Array.from(n.attributes).forEach(t => { if (o.getAttribute(t.name) !== t.value) o.setAttribute(t.name, t.value); });
+    patch(o, n);
+    if (o.nodeName === 'INPUT') {
+      if (o.type === 'checkbox') o.checked = n.checked;
+      else if (o.value !== n.value) {
+        const c = o === document.activeElement && o.type === 'text' ? o.selectionStart - (o.value.length - n.value.length > 0 ? o.value.length - n.value.length : 0) : null;
+        o.value = n.value; if (c != null) o.setSelectionRange(Math.max(0, c), Math.max(0, c));
+      }
+    } else if (o.nodeName === 'SELECT') o.value = n.value;
+  }
+}
+
+function render() {
+  keep();
+  const cur = current(), moved = cur !== shown, f = document.activeElement, fid = f && root.contains(f) ? f.id : '';
+  html.classList.toggle('big', UI.big); html.classList.toggle('locked', !Pro.on());
+  const page = document.createElement('div');
+  page.innerHTML = `${header()}<main class="in"><div class="grid"><div class="col" id="v-${cur}">${{ form: viewForm, pay: viewPay, result: viewResult }[cur]()}</div>${side(cur)}</div>${faq()}</main>${footer()}`;
+  patch(root, page);
+  if (cur === 'pay' && !Pro.on()) Bot.start();
+  if (fid && document.activeElement !== f) { const n = document.getElementById(fid); if (n) n.focus({ preventScroll: true }); }
+  // Изменившиеся суммы коротко подсвечиваются
+  const now = {};
+  root.querySelectorAll('[data-m]').forEach(m => { const k = m.dataset.m; now[k] = m.textContent; if (!moved && seen[k] && seen[k] !== now[k]) m.classList.add('chg'); });
+  seen = now;
+  if (moved) {
+    const first = !shown; shown = cur;
+    if (!first) { window.scrollTo(0, 0); const h = root.querySelector('h1'); h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+}
+function go(step) { if (location.hash !== '#/' + step) location.hash = '#/' + step; else render(); if (step === shown) window.scrollTo(0, 0); }
+function to(id, focus) {
+  const n = document.getElementById(id); if (!n) return;
+  n.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: focus ? 'center' : 'start' });
+  if (focus) n.focus({ preventScroll: true });
+}
+
+function set(k, v) {
+  if (k === 'month') { setMonth(A, v); return; }
+  if (k === 'workedDays') { A.full = String(v).trim() !== '' && numOf(v) === numOf(A.normDays); A.workedDays = v; return; }
+  A[k] = v;
+  if (k === 'pos') { A.renewed = v === 'teacher' || v === 'nvp'; }
+  // Другая дата или число месяцев: рабочие дни снова берутся из календаря
+  if (k === 'vStart') { A.vPd = ''; A.vWd = ''; }
+  if (k === 'vMonths') A.vPd = '';
+}
+root.addEventListener('change', e => {
+  const n = e.target, k = n.dataset.k; if (!k) return;
+  if (n.type === 'checkbox') set(k, n.checked);
+  else if (n.tagName === 'SELECT' || n.type === 'date') set(k, n.value);
+  else return;
+  render();
+});
+root.addEventListener('input', e => {
+  const n = e.target, k = n.dataset.k;
+  if (n.id === 'code') { UI.code = n.value; if (UI.codeErr) { UI.codeErr = ''; render(); } return; }
+  if (!k || n.type !== 'text') return;
+  set(k, n.inputMode === 'decimal' ? n.value.replace(/[^\d.,]/g, '') : n.value); render();
+});
+root.addEventListener('keydown', e => { if (e.target.id === 'code' && e.key === 'Enter') { e.preventDefault(); ACT.unlock(); } });
+
+function setLang(lang) {
+  TRF_LANG = lang === 'kk' || lang === 'kz' ? 'kk' : 'ru';
+  trfStore('trf_lang', TRF_LANG); html.lang = TRF_LANG; UI.codeErr = '';
+  document.title = t('Тарификатор педагога — школы, детсады, колледжи', 'Педагог тарификаторы — мектеп, балабақша, колледж');
+  seen = {}; render(); Bot.relang();
+}
+
+// Печать в отдельной рамке, чтобы на бумагу попал только документ
+const DOC_CSS = 'body{font:14pt/1.4 "Times New Roman",serif;margin:0;color:#000}@page{margin:2cm 1.5cm 2cm 3cm}.to{margin:0 0 0 45%}h3{text-align:center;font-size:14pt;margin:24pt 0 12pt}.p{text-indent:1.25cm;text-align:justify;margin:6pt 0}.li{margin:2pt 0 2pt 1cm}.sg{display:flex;justify-content:space-between;margin-top:30pt}table{width:100%;border-collapse:collapse;font-size:12pt}td{border-bottom:1px solid #999;padding:5pt 0}td:last-child{text-align:right;white-space:nowrap;padding-left:12pt}.sum td{font-weight:bold}';
+function printDoc(model, name) {
+  const old = document.getElementById('print'); if (old) old.remove();
+  const f = document.createElement('iframe'); f.id = 'print'; f.title = name; f.style.cssText = 'position:fixed;width:0;height:0;border:0;visibility:hidden';
+  document.body.appendChild(f);
+  f.contentDocument.write(`<!DOCTYPE html><html lang="${TRF_LANG}"><meta charset="utf-8"><title>${name}</title><style>${DOC_CSS}</style>${docHtml(model)}`); f.contentDocument.close();
+  setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); }, 200);
+}
+function save(model, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(docx(model)); a.download = name + '.docx';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  toast(t('Файл скачан: ', 'Файл жүктелді: ') + name + '.docx');
+}
+const slipName = () => t('Расчётный лист', 'Есеп парағы'), docName = () => t('Заявление на перерасчёт', 'Қайта есептеуге өтініш');
+function copyText(text) {
+  const ok = () => toast(t('Текст заявления скопирован', 'Өтініш мәтіні көшірілді'));
+  const old = () => {
+    const a = document.createElement('textarea'); a.value = text; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select();
+    let done = false; try { done = document.execCommand('copy'); } catch (e) {}
+    a.remove(); if (done) ok(); else toast(t('Не получилось скопировать. Скачайте заявление для Word.', 'Көшіру мүмкін болмады. Өтінішті Word үшін жүктеп алыңыз.'));
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, old); else old();
+}
+
+const firstBad = () => { UI.err = true; render(); const n = root.querySelector('.g6 [aria-invalid="true"]'); if (n) to(n.id, true); };
+// Доступ открыт (кодом или ботом): ведём к результату, если данные заполнены
+function opened(move) {
+  const full = !missing().length;
+  if (move) { try { history.replaceState(null, '', full ? '#/result' : '#/form'); } catch (e) { location.hash = full ? '#/result' : '#/form'; } }
+  render();
+  toast(full ? t('Доступ открыт. Все суммы и заявление доступны.', 'Қолжетімділік ашылды. Барлық сомалар мен өтініш қолжетімді.') : t('Доступ открыт. Заполните данные, и появится расчёт.', 'Қолжетімділік ашылды. Деректерді толтырсаңыз, есеп шығады.'));
+}
+Bot.onPaid = () => opened(asked() === 'pay'); // ждали на шаге оплаты: адрес меняется на результат
+const codeFail = text => { UI.busy = false; UI.codeErr = text; render(); to('code', true); };
+const ACT = {
+  big: () => { UI.big = !UI.big; render(); },
+  submit: () => missing().length ? firstBad() : go(Pro.on() ? 'result' : 'pay'),
+  code: () => { UI.codeOpen = true; go('pay'); setTimeout(() => to('code', true), 60); },
+  botretry: () => Bot.retry(),
+  unlock: () => {
+    if (UI.busy) return;
+    const code = trfNormCode(UI.code);
+    if (code.length < 6) return codeFail(t('Введите код полностью, например TRF-AB12-CD34', 'Кодты толық енгізіңіз, мысалы TRF-AB12-CD34'));
+    if (!trfApiUrl() && !trfBotUrl()) return codeFail(t('Сервер кодов не подключён.', 'Кодтар сервері қосылмаған.'));
+    if (navigator.onLine === false) return codeFail(t('Нужен интернет. Подключитесь к сети и попробуйте ещё раз.', 'Интернет қажет. Желіге қосылып, қайталап көріңіз.'));
+    UI.busy = true; UI.codeErr = ''; render();
+    Pro.verify(code, res => {
+      if (res.net) return codeFail(t('Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.', 'Сервермен байланыс жоқ. Интернетті тексеріп, қайталап көріңіз.'));
+      if (!res.ok) return codeFail(trfReasonMsg(res.res));
+      UI.busy = false; UI.code = '';
+      opened(true);
+    });
+  },
+  recheck: () => Pro.restore(restored),
+  clear: () => { const old = A; A = blank(); UI.err = false; render(); toast(t('Форма очищена', 'Форма тазаланды'), [t('Вернуть', 'Қайтару'), () => { A = old; render(); }]); },
+  vown: () => { A.vSync = false; render(); to('vAvg', true); },
+  vsync: () => { A.vSync = true; render(); },
+  'word-slip': () => save(slipModel(result()), slipName()),
+  'word-doc': () => save(stModel(result()), docName()),
+  'print-slip': () => printDoc(slipModel(result()), slipName()),
+  'print-doc': () => printDoc(stModel(result()), docName()),
+  copy: () => copyText(stText(result()))
+};
+root.addEventListener('click', e => {
+  const b = e.target.closest('[data-go],[data-act],[data-step],[data-to],[data-lang]'); if (!b) return;
+  const d = b.dataset;
+  if (d.step) { const [k, s] = d.step.split(':'); set(k, String(Math.max(0, Math.round((numOf(val(k)) + Number(s)) * 100) / 100))); render(); }
+  else if (d.lang) setLang(d.lang);
+  else if (d.to) to(d.to);
+  else if (d.go) go(d.go);
+  else ACT[d.act]();
+});
+window.addEventListener('hashchange', () => { if (/^#\/|^$/.test(location.hash)) render(); });
+
+// Пока доступ закрыт, копирование страницы и инструменты разработчика отключены. В полях правая кнопка работает: ею вставляют код.
+document.addEventListener('contextmenu', e => { if (!Pro.on() && !e.target.closest('input')) e.preventDefault(); });
+document.addEventListener('keydown', e => {
+  if (!Pro.on() && (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) || (e.ctrlKey && e.key.toUpperCase() === 'U'))) e.preventDefault();
+});
+
+// refused — ответ сервера, если сохранённый код больше не действует
+function restored(refused) {
+  if (refused) { UI.codeErr = trfReasonMsg(refused); toast(UI.codeErr); }
+  else if (Pro.state === 'offline') toast(t('Нет связи с сервером. Доступ не проверен.', 'Сервермен байланыс жоқ. Қолжетімділік тексерілмеді.'));
+  render();
+}
+window.addEventListener('DOMContentLoaded', () => {
+  const m = /[?&]lang=(kk|kz|ru)(?![A-Za-z])/i.exec(location.search);
+  trfDevice(); load();
+  setLang(m ? m[1].toLowerCase() : trfStore('trf_lang'));
+  Pro.restore(restored);
+  if (Bot.saved()) Bot.start(); // заявка уже была: ждём ответа бота даже не на шаге оплаты
+});
+</script>
+
+<style>
+/* ===== LEGAL BLOCK (оферта / политика) ===== */
+.lgl-ph{background:#fff1b8;color:#5b4300;border-radius:4px;padding:0 3px;font-weight:700}
+.lgl-ov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:100000;background:rgba(20,24,31,.6);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:16px}
+.lgl-ov[hidden]{display:none}
+.lgl-box{background:#fff;color:#14181f;width:100%;max-width:780px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);border-radius:14px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;box-shadow:0 20px 50px rgba(20,24,31,.35);outline:none;overflow:hidden;font-size:1rem;line-height:1.6}
+.lgl-hd{display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;gap:12px;padding:18px 18px 12px 22px;border-bottom:1px solid #dde3e9;-webkit-flex:none;flex:none}
+.lgl-hd h2{margin:0;font-size:1.25rem;line-height:1.25;font-weight:700;letter-spacing:-.01em;-webkit-flex:1;flex:1}
+.lgl-hd .lgl-sub{display:block;font-size:.88rem;font-weight:400;color:#566270;margin-top:4px;letter-spacing:0}
+.lgl-x{-webkit-flex:none;flex:none;width:44px;height:44px;border-radius:8px;border:0;background:#eaf0fd;color:#1f4fd1;font-size:28px;line-height:1;cursor:pointer;-webkit-appearance:none;appearance:none;padding:0}
+.lgl-x:focus-visible,.lgl-sw:focus-visible,.lgl-ov a:focus-visible{outline:3px solid #1f4fd1;outline-offset:2px}
+.lgl-bd{padding:6px 22px 8px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;-webkit-flex:1;flex:1;min-height:0}
+.lgl-bd h3{margin:20px 0 6px;font-size:1.05rem;line-height:1.3;font-weight:600;color:#14181f}
+.lgl-bd p{margin:7px 0;overflow-wrap:anywhere}
+.lgl-bd ul{margin:6px 0 6px 20px;padding:0;list-style:disc}.lgl-bd li{margin:4px 0}
+.lgl-bd a{color:#1f4fd1;overflow-wrap:anywhere}
+.lgl-ft{padding:12px 22px;padding-bottom:max(12px,env(safe-area-inset-bottom));border-top:1px solid #dde3e9;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:10px;-webkit-flex:none;flex:none}
+.lgl-sw,.lgl-cl{font:inherit;font-weight:600;min-height:3rem;padding:0 1.2rem;border-radius:8px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.lgl-sw{border:1px solid #8a96a3;background:#fff;color:#1f4fd1}
+.lgl-cl{border:0;background:#1f4fd1;color:#fff;margin-left:auto}
+html.lgl-lock,html.lgl-lock body{overflow:hidden}
+@media (max-width:600px){
+ .lgl-ov{padding:0;-webkit-align-items:flex-end;align-items:flex-end}
+ .lgl-box{max-width:none;border-radius:14px 14px 0 0;max-height:94vh;max-height:94dvh;height:94vh;height:94dvh}
+ .lgl-hd{padding:14px 12px 10px 16px}.lgl-hd h2{font-size:19px}
+ .lgl-bd{padding:4px 16px 8px}.lgl-ft{padding:10px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+ .lgl-sw{-webkit-flex:1;flex:1}.lgl-cl{-webkit-flex:1;flex:1;margin-left:0}
+}
+</style>
+<script>
+/* ===== LEGAL BLOCK: реквизиты продавца — меняйте ТОЛЬКО здесь ===== */
+var TRF_SELLER={
+ name:"Тумарбек",            /* наименование ИП (без ИП и кавычек) */
+ iin:"811123400861",         /* ИИН/БИН */
+ address:"г. Алматы, ул. Щепкина, 35",   /* адрес ИП (рус.) */
+ addressKk:"Алматы қ., Щепкин к-сі, 35", /* адрес ИП (каз.) */
+ phone:"+7 707 405 98 55",
+ wa:"https://wa.me/77074059855",
+ price:"1 990 ₸",
+ date:"12.12.2026",          /* дата редакции оферты и политики, пока бот выключен */
+ dateBot:"21.12.2026"         /* дата редакции, когда включён бот WhatsApp */
+};
+/* ===== /реквизиты ===== */
+
+
+var TRF_TEXTS={
+ru:{
+ oferta:{t:"Публичная оферта",s:"о предоставлении доступа к онлайн-сервису «Тарификатор педагога»",secs:[
+  ["1. Общие положения",[
+   "1.1. Настоящий документ является публичной офертой в соответствии со ст. 395 Гражданского кодекса Республики Казахстан (далее — ГК РК): предложением {IP}, ИИН/БИН {IIN} (далее — Продавец) любому лицу (далее — Покупатель) заключить договор на условиях, изложенных ниже.",
+   "[old]1.2. Акцептом оферты (ст. 396 ГК РК) является оплата Покупателем {PRICE} по ссылке Kaspi Pay, размещённой на сайте. С момента оплаты договор считается заключённым на условиях настоящей оферты.",
+   "[bot]1.2. Акцептом оферты (ст. 396 ГК РК) является оплата Покупателем {PRICE} по ссылке Kaspi Pay, размещённой на сайте или присланной в WhatsApp. С момента оплаты договор считается заключённым на условиях настоящей оферты.",
+   "1.3. До оплаты Покупатель обязан ознакомиться с настоящей офертой и <a href=\"#privacy\" data-lgl-open=\"privacy\">Политикой конфиденциальности</a>. Оплата означает, что Покупатель с ними согласен.",
+   "1.4. Сервис является частным сервисом и не является официальным государственным сервисом."]],
+  ["2. Предмет договора",[
+   "2.1. Продавец предоставляет Покупателю доступ к онлайн-сервису справочных расчётов «Тарификатор педагога» — калькулятору заработной платы работника организации образования Республики Казахстан, размещённому на сайте, на котором опубликована настоящая оферта (далее — Сервис), на 365 календарных дней с момента активации кода доступа, на одном устройстве, без ограничения количества расчётов.",
+   "2.2. Доступ предоставляется по личному коду доступа. Договор не передаёт Покупателю исключительных прав на программное обеспечение Сервиса: Покупатель получает право использовать Сервис только для собственных нужд, каждый Покупатель считает только свою зарплату."]],
+  ["3. Стоимость и порядок оплаты",[
+   "3.1. Стоимость доступа — {PRICE} (одна тысяча девятьсот девяносто тенге) за 365 дней и одно устройство.",
+   "[old]3.2. Оплата производится через Kaspi Pay по ссылке на сайте; в Kaspi вводится сумма 1 990 ₸. Платёж обрабатывает Kaspi, Продавец не видит и не хранит данные банковской карты.",
+   "[old]3.3. После оплаты Покупатель отправляет подтверждение оплаты (чек) в WhatsApp {WA}. Продавец направляет в этот же чат ссылку на Сервис и личный код доступа.",
+   "[old]3.4. Документ, подтверждающий оплату, выдаётся Покупателю в соответствии с законодательством Республики Казахстан.",
+   "[bot]3.2. Оплата производится через Kaspi Pay по ссылке на сайте или в WhatsApp; в Kaspi вводится сумма 1 990 ₸. Платёж обрабатывает Kaspi, Продавец не видит и не хранит данные банковской карты.",
+   "[bot]3.3. После оплаты Покупатель отправляет электронный чек Kaspi в WhatsApp: боту Сервиса (номер и QR-код указаны на сайте) или Продавцу на номер {WA}. Бот автоматически проверяет чек (сумму, получателя, дату, номер чека и сам файл), после чего оплату, как правило, подтверждает Продавец. После подтверждения доступ открывается на устройстве, где оформлена заявка, а личный код доступа направляется в WhatsApp на номер, с которого прислан чек.",
+   "[bot]3.4. Документ, подтверждающий оплату, выдаётся Покупателю в соответствии с законодательством Республики Казахстан.",
+   "[bot]3.5. Пока оплата не подтверждена, Продавец вправе не принять чек и не предоставлять доступ: если чек изменён или создан не Kaspi, относится к другой оплате или другому получателю либо уже был использован. Продавец может запросить дополнительное подтверждение оплаты. Если деньги поступили, а чек не принят, Покупатель пишет в WhatsApp {WA}: Продавец сверяет платёж с данными Kaspi и предоставляет доступ или возвращает оплату."]],
+  ["4. Порядок предоставления и использования доступа",[
+   "[old]4.1. При первом входе код привязывается к устройству Покупателя (активация). Срок доступа — 365 календарных дней с момента активации; дата окончания показывается в Сервисе. Пока код не активирован, срок не идёт.",
+   "[bot]4.1. Код привязывается к устройству Покупателя при первом вводе, а при оплате через бота WhatsApp — к устройству, на котором оформлена заявка (активация). Срок доступа — 365 календарных дней с момента активации; дата окончания показывается в Сервисе. Пока код не активирован, срок не идёт.",
+   "4.2. Один код — одно устройство. Передавать код третьим лицам, публиковать его и перепродавать запрещено. При нарушении Продавец вправе заблокировать код без возврата оплаты.",
+   "4.3. Если нужно сменить устройство, Покупатель пишет в WhatsApp; Продавец может привязать код к новому устройству.",
+   "4.4. По окончании срока доступ прекращается. Чтобы продолжить пользоваться Сервисом, доступ нужно оплатить снова.",
+   "4.5. Для работы Сервиса нужны интернет и современный браузер."]],
+  ["5. Справочный характер Сервиса. Ответственность",[
+   "5.1. Сервис носит справочно-расчётный характер. Расчёт выполняется по нормам, заложенным на декабрь 2026 года (ПП РК № 1193, Правила № 191, БДО 17 697 ₸ и др.), на основании данных, которые Покупатель вводит сам.",
+   "5.2. Результат расчёта не является официальным документом, расчётным листком или тарификацией и не обязывает работодателя. Окончательный размер оплаты определяет работодатель (бухгалтерия) в соответствии с действующими нормативными правовыми актами Республики Казахстан, трудовым и коллективным договором.",
+   "5.3. Продавец не несёт ответственности за решения, принятые Покупателем на основании расчётов, и за расхождения с начислениями работодателя, вызванные неверно введёнными данными, индивидуальными условиями оплаты труда или изменением нормативных актов после даты, на которую заложены нормы.",
+   "[old]5.4. Продавец прилагает разумные усилия для актуальности норм, но не гарантирует бесперебойную работу Сервиса (она зависит от интернета, Google и хостинга страниц) и не отвечает за перебои, возникшие по вине третьих лиц.",
+   "[bot]5.4. Продавец прилагает разумные усилия для актуальности норм, но не гарантирует бесперебойную работу Сервиса (она зависит от интернета, хостинга страниц и сервисов Google, Cloudflare и WhatsApp) и не отвечает за перебои, возникшие по вине третьих лиц.",
+   "5.5. Настоящий раздел не исключает ответственность Продавца, которую нельзя исключить в силу закона, в том числе по Закону Республики Казахстан «О защите прав потребителей»."]],
+  ["6. Возврат оплаты",[
+   "6.1. Если Покупатель — физическое лицо, приобретающее доступ для личных нужд, на отношения сторон распространяется Закон Республики Казахстан «О защите прав потребителей».",
+   "6.2. Продавец возвращает оплату: а) полностью — если код доступа не был активирован, по требованию Покупателя; б) стоимость неиспользованной части срока — если по вине Продавца доступ не предоставлен или Сервис не работает и неисправность не устранена в разумный срок.",
+   "6.3. После активации кода и надлежащего оказания услуги (цифровая услуга оказана) оплата не возвращается, кроме случаев, указанных в п. 6.2 «б».",
+   "6.4. Запрос на возврат отправляется в WhatsApp {WA} с указанием кода или приложением чека. Продавец рассматривает запрос и сообщает решение в течение 10 календарных дней. Если запрос удовлетворён, деньги возвращаются на тот счёт или карту Kaspi, с которых была оплата; срок зачисления зависит от банка."]],
+  ["7. Персональные данные",[
+   "7.1. Обработка персональных данных описана в <a href=\"#privacy\" data-lgl-open=\"privacy\">Политике конфиденциальности</a>, которая является неотъемлемой частью настоящей оферты."]],
+  ["8. Изменение оферты и срок её действия",[
+   "8.1. Продавец вправе изменить оферту. Новая редакция вступает в силу с момента публикации на сайте и применяется к оплатам после публикации. К уже оплаченному доступу применяется редакция, действовавшая в момент оплаты.",
+   "8.2. Оферта действует до её отзыва Продавцом путём публикации на сайте."]],
+  ["9. Разрешение споров",[
+   "9.1. Споры решаются путём переговоров. Претензию можно направить в WhatsApp {WA}; Продавец отвечает в течение 10 календарных дней.",
+   "9.2. Если согласия достичь не удалось, спор рассматривается в порядке, установленном законодательством Республики Казахстан: Покупатель вправе обратиться в уполномоченный орган по защите прав потребителей или в суд. К договору применяется право Республики Казахстан."]],
+  ["10. Реквизиты Продавца",[
+   "{IP}<br>ИИН/БИН: {IIN}<br>Адрес: {ADDR}<br>Телефон / WhatsApp: {WA}"]]
+ ]},
+ privacy:{t:"Политика конфиденциальности",s:"об обработке персональных данных",secs:[
+  ["1. Общие положения",[
+   "1.1. Эта политика объясняет, как {IP}, ИИН/БИН {IIN} (далее — Оператор), обрабатывает данные при использовании сервиса «Тарификатор педагога» (далее — Сервис). Она составлена в соответствии с Законом Республики Казахстан от 21 мая 2013 года № 94-V «О персональных данных и их защите».",
+   "[old]1.2. Пользуясь Сервисом, вводя код доступа или обращаясь в WhatsApp для покупки, вы соглашаетесь на обработку данных, описанных ниже.",
+   "[bot]1.2. Пользуясь Сервисом, вводя код доступа или обращаясь в WhatsApp для покупки (к боту Сервиса или к Оператору), вы соглашаетесь на обработку данных, описанных ниже, в том числе на их хранение на серверах за пределами Республики Казахстан (раздел 5)."]],
+  ["2. Какие данные обрабатываются",[
+   ["[old]<b>Код доступа и ID устройства.</b> ID устройства — случайный номер, который создаётся в вашем браузере и не раскрывает вашу личность напрямую; он хранится в памяти браузера (localStorage). Для проверки кода на сервер отправляются только код, ID устройства и тип запроса (проверка или расчёт).",
+    "[old]<b>Служебные записи в таблице:</b> статус кода, дата активации, дата последней проверки, счётчик выполненных расчётов, срок действия доступа.",
+   "[bot]<b>Код доступа и ID устройства.</b> ID устройства — случайный номер, который создаётся в вашем браузере и не раскрывает вашу личность напрямую; он хранится в памяти браузера (localStorage). Для проверки кода и оформления заявки на оплату на сервер отправляются только код, ID устройства, язык страницы и тип запроса.",
+    "[bot]<b>Служебные записи:</b> статус кода, дата активации, дата последней проверки, счётчик выполненных расчётов, срок действия доступа; при оплате через бота — номер заявки, её состояние и номер WhatsApp, за которым она закреплена.",
+    "<b>Выбор языка</b> (localStorage, ключ trf_lang) — хранится только на вашем устройстве.",
+    "[old]<b>Обращение в WhatsApp:</b> номер телефона, имя в профиле, содержание переписки, чек об оплате. Используются для выдачи кода, поддержки и возвратов. Для поддержки Оператор может внести в таблицу пометку о покупателе (например, имя или номер).",
+    "[bot]<b>Сообщения боту WhatsApp:</b> номер телефона, текст сообщений боту (например, номер заявки) и присланный чек: сам файл, прочитанный из него текст (сумма, дата и время, номер чека, продавец и имя плательщика в том виде, как оно указано в чеке), сведения о файле (в какой программе он создан, как оформлен) и итог проверки. Эти данные нужны, чтобы подтвердить оплату, выдать код и не принять один чек дважды.",
+    "[bot]<b>Обращение к Оператору в WhatsApp:</b> номер телефона, имя в профиле, содержание переписки, чек об оплате. Используются для выдачи кода, поддержки и возвратов. Для поддержки Оператор может внести в служебные записи пометку о покупателе (например, имя или номер).",
+    "<b>Платёж.</b> Оплату принимает и обрабатывает Kaspi; Оператор не видит данные вашей карты и получает только подтверждение платежа (сумма, дата, плательщик в объёме, видимом в чеке или выписке).",
+    "[old]<b>Технические данные.</b> Страницы Сервиса размещены на GitHub Pages, а проверка кода выполняется скриптом Google Apps Script; их операторы по своим правилам могут автоматически фиксировать IP-адрес и сведения о браузере. Оператор не управляет этими журналами и не использует их.",
+    "[bot]<b>Технические данные.</b> Страницы Сервиса размещены на GitHub Pages; бот и проверка кодов работают на Cloudflare Workers, прежняя проверка кодов — в Google Apps Script. Чтобы защититься от злоупотреблений, бот считает запросы с одного IP-адреса: сам адрес не сохраняется, а его необратимый отпечаток (хеш) хранится не дольше суток. Операторы этих площадок по своим правилам могут автоматически фиксировать IP-адрес и сведения о браузере. Оператор не управляет этими журналами и не использует их."]]],
+  ["3. Какие данные не собираются",[
+   "3.1. Данные, которые вы вводите в калькулятор (стаж, категория, должность, часы, доплаты, результат расчёта), не отправляются на сервер и не сохраняются Оператором. Они обрабатываются только в браузере на вашем устройстве; для удобства они сохраняются в памяти браузера (localStorage) этого же устройства и удаляются кнопкой «Очистить» или очисткой данных браузера.",
+   "[old]3.2. Сервис не запрашивает ФИО, школу и предмет.",
+   "[bot]3.2. Сервис не запрашивает ФИО, школу и предмет. В чеке Kaspi, который вы присылаете, может быть указано имя плательщика (см. раздел 2).",
+   "3.3. В Сервисе нет аналитики, рекламных cookie, пикселей и сторонних трекеров."]],
+  ["4. Цели обработки",[
+   ["[old]проверка кода и привязка его к устройству;","[old]предоставление доступа и учёт срока его действия;","[old]поддержка пользователей;","[old]возвраты и рассмотрение претензий;","[old]учёт платежей и исполнение требований законодательства Республики Казахстан.",
+   "[bot]проверка кода и привязка его к устройству;","[bot]предоставление доступа и учёт срока его действия;","[bot]проверка чеков об оплате, защита от поддельных чеков и злоупотреблений;","[bot]поддержка пользователей;","[bot]возвраты и рассмотрение претензий;","[bot]учёт платежей и исполнение требований законодательства Республики Казахстан."]]],
+  ["5. Хранение и сроки",[
+   "[old]5.1. Служебная таблица хранится в Google Таблицах (Google Sheets, Apps Script) на серверах Google, которые могут находиться за пределами Республики Казахстан. Переписка хранится в WhatsApp.",
+   "[old]5.2. Данные хранятся в течение срока действия доступа и далее — столько, сколько нужно для учёта платежей, возвратов и споров, если законодательство не требует иного. После этого они удаляются или обезличиваются.",
+   "[bot]5.1. Служебные записи хранятся в Google Таблицах (Google Sheets, Apps Script) и в базе данных Cloudflare D1, на серверах Google и Cloudflare, которые могут находиться за пределами Республики Казахстан. Переписка хранится в WhatsApp.",
+   "[bot]5.2. Файлы чеков и прочитанный из них текст хранятся не дольше 30 дней, заявки на оплату — не дольше 30 дней, записи о принятых чеках и переписке с ботом (номер телефона, сумма, дата, номер чека) — до 400 дней, записи о кодах доступа — до года после окончания доступа. Остальные данные хранятся в течение срока действия доступа и далее — столько, сколько нужно для учёта платежей, возвратов и споров, если законодательство не требует иного. После этого они удаляются или обезличиваются."]],
+  ["6. Передача третьим лицам",[
+   "6.1. Оператор не продаёт данные и не передаёт их для рекламы.",
+   "[old]6.2. Данные обрабатываются сервисами-инфраструктурой по их собственным правилам: Google (таблица и серверный скрипт), GitHub (размещение страниц), Kaspi (платёж), WhatsApp (переписка).",
+   "[bot]6.2. Данные обрабатываются сервисами-инфраструктурой по их собственным правилам: Google (таблица и серверный скрипт), Cloudflare (бот и его база данных), GitHub (размещение страниц), Kaspi (платёж), WhatsApp / Meta (переписка и доставка сообщений бота).",
+   "6.3. По требованию государственных органов данные могут быть предоставлены в случаях, предусмотренных законом."]],
+  ["7. Защита данных",[
+   "[old]7.1. Доступ к таблице есть только у Оператора. Код и ID устройства передаются на сервер по защищённому соединению (HTTPS), код привязывается к одному устройству.",
+   "[bot]7.1. Доступ к служебным записям и присланным чекам есть только у Оператора; страница проверки чеков защищена паролем. Данные передаются по защищённому соединению (HTTPS), код привязывается к одному устройству, а бот принимает только сообщения, подписанные WhatsApp."]],
+  ["8. Ваши права",[
+   "8.1. В соответствии с законодательством Республики Казахстан вы вправе: получать информацию о своих данных; требовать уточнения, блокирования или удаления данных; отозвать согласие на обработку (в этом случае предоставление доступа к Сервису может оказаться невозможным); обратиться в уполномоченный орган или суд.",
+   "8.2. Обращение отправляйте в WhatsApp {WA}. Ответ будет дан в сроки, установленные законом."]],
+  ["9. Изменения политики",[
+   "9.1. Новая редакция публикуется на этой странице и действует с момента публикации."]],
+  ["10. Контакты Оператора",[
+   "{IP}<br>ИИН/БИН: {IIN}<br>Адрес: {ADDR}<br>Телефон / WhatsApp: {WA}"]]
+ ]},
+ ui:{close:"Закрыть",other_privacy:"Политика конфиденциальности",other_oferta:"Публичная оферта",
+  seller:"Продавец:",contact:"Связь:",oferta:"Публичная оферта",privacy:"Политика конфиденциальности",
+  accept:"Оплачивая доступ, вы принимаете условия <a href=\"#oferta\" data-lgl-open=\"oferta\">Публичной оферты</a>",
+  rights:"Все права защищены.",date:"Редакция от ",ip:"ИП",iin:"ИИН/БИН",site:"Тарификатор педагога"}
+},
+kk:{
+ oferta:{t:"Жария оферта",s:"«Педагог тарификаторы» онлайн-сервисіне қолжетімділік беру туралы",secs:[
+  ["1. Жалпы ережелер",[
+   "1.1. Осы құжат — Қазақстан Республикасы Азаматтық кодексінің (бұдан әрі — ҚР АК) 395-бабына сәйкес жария оферта, яғни {IP}, ЖСН/БСН {IIN} (бұдан әрі — Сатушы) кез келген тұлғаға (бұдан әрі — Сатып алушы) төменде көрсетілген талаптармен шарт жасасу туралы ұсынысы.",
+   "[old]1.2. Офертаны акцептеу (ҚР АК 396-бабы) — Сатып алушының сайттағы Kaspi Pay сілтемесі арқылы {PRICE} төлеуі. Төлем жасалған сәттен бастап шарт осы оферта талаптарымен жасалған болып саналады.",
+   "[bot]1.2. Офертаны акцептеу (ҚР АК 396-бабы) — Сатып алушының сайтта орналастырылған немесе WhatsApp-қа жіберілген Kaspi Pay сілтемесі арқылы {PRICE} төлеуі. Төлем жасалған сәттен бастап шарт осы оферта талаптарымен жасалған болып саналады.",
+   "1.3. Төлем жасамас бұрын Сатып алушы осы офертамен және <a href=\"#privacy\" data-lgl-open=\"privacy\">Құпиялылық саясатымен</a> танысуға міндетті. Төлем жасау — олармен келісуді білдіреді.",
+   "1.4. Сервис — жеке сервис, ресми мемлекеттік сервис емес."]],
+  ["2. Шарттың нысаны",[
+   "2.1. Сатушы Сатып алушыға осы оферта жарияланған сайтта орналасқан «Педагог тарификаторы» анықтамалық есептеу онлайн-сервисіне — Қазақстан Республикасы білім беру ұйымы қызметкерінің жалақы калькуляторына (бұдан әрі — Сервис) қолжетімділікті қолжетімділік кодын іске қосқан сәттен бастап 365 күнтізбелік күнге, бір құрылғыда, есептеулер санын шектемей береді.",
+   "2.2. Қолжетімділік жеке қолжетімділік коды арқылы беріледі. Шарт Сатып алушыға Сервистің бағдарламалық жасақтамасына айрықша құқық бермейді: Сатып алушы Сервисті тек өз қажеттілігі үшін пайдалану құқығын алады, әр Сатып алушы тек өз жалақысын есептейді."]],
+  ["3. Баға және төлем тәртібі",[
+   "3.1. Қолжетімділік құны — 365 күнге және бір құрылғыға {PRICE} (бір мың тоғыз жүз тоқсан теңге).",
+   "[old]3.2. Төлем сайттағы сілтеме бойынша Kaspi Pay арқылы жүргізіледі; Kaspi-де 1 990 ₸ сомасы енгізіледі. Төлемді Kaspi өңдейді, Сатушы банк картасының деректерін көрмейді және сақтамайды.",
+   "[old]3.3. Төлемнен кейін Сатып алушы төлемді растайтын құжатты (чекті) WhatsApp {WA} нөміріне жібереді. Сатушы сол чатқа Сервиске сілтеме мен жеке қолжетімділік кодын жібереді.",
+   "[old]3.4. Төлемді растайтын құжат Қазақстан Республикасының заңнамасына сәйкес беріледі.",
+   "[bot]3.2. Төлем сайттағы немесе WhatsApp-тағы сілтеме бойынша Kaspi Pay арқылы жүргізіледі; Kaspi-де 1 990 ₸ сомасы енгізіледі. Төлемді Kaspi өңдейді, Сатушы банк картасының деректерін көрмейді және сақтамайды.",
+   "[bot]3.3. Төлемнен кейін Сатып алушы Kaspi электрондық чегін WhatsApp арқылы жібереді: Сервис ботына (нөмірі мен QR-коды сайтта көрсетілген) немесе Сатушыға {WA} нөміріне. Бот чекті (соманы, алушыны, күнін, чек нөмірін және файлдың өзін) автоматты түрде тексереді, содан кейін төлемді, әдетте, Сатушы растайды. Расталғаннан кейін қолжетімділік өтінім берілген құрылғыда ашылады, ал жеке қолжетімділік коды чек жіберілген WhatsApp нөміріне жіберіледі.",
+   "[bot]3.4. Төлемді растайтын құжат Қазақстан Республикасының заңнамасына сәйкес беріледі.",
+   "[bot]3.5. Төлем расталмайынша Сатушы чекті қабылдамауға және қолжетімділік бермеуге құқылы: егер чек өзгертілсе немесе оны Kaspi жасамаса, басқа төлемге немесе басқа алушыға қатысты болса не бұрын пайдаланылған болса. Сатушы төлемнің қосымша растамасын сұрай алады. Ақша түскенімен чек қабылданбаса, Сатып алушы WhatsApp {WA} нөміріне жазады: Сатушы төлемді Kaspi деректерімен салыстырып, қолжетімділік береді немесе төлемді қайтарады."]],
+  ["4. Қолжетімділікті беру және пайдалану тәртібі",[
+   "[old]4.1. Алғаш кірген кезде код Сатып алушының құрылғысына байланады (іске қосылады). Қолжетімділік мерзімі — іске қосылған сәттен бастап 365 күнтізбелік күн; аяқталу күні Сервисте көрсетіледі. Код іске қосылмайынша мерзім басталмайды.",
+   "[bot]4.1. Код Сатып алушының құрылғысына алғаш енгізілген кезде, ал WhatsApp боты арқылы төлегенде өтінім берілген құрылғыға байланады (іске қосылады). Қолжетімділік мерзімі — іске қосылған сәттен бастап 365 күнтізбелік күн; аяқталу күні Сервисте көрсетіледі. Код іске қосылмайынша мерзім басталмайды.",
+   "4.2. Бір код — бір құрылғы. Кодты үшінші тұлғаларға беруге, жариялауға және қайта сатуға тыйым салынады. Бұзған жағдайда Сатушы кодты төленген ақшаны қайтармай бұғаттауға құқылы.",
+   "4.3. Құрылғыны ауыстыру қажет болса, Сатып алушы WhatsApp арқылы жазады; Сатушы кодты жаңа құрылғыға байлай алады.",
+   "4.4. Мерзім аяқталғанда қолжетімділік тоқтатылады. Сервисті пайдалануды жалғастыру үшін қолжетімділікке қайта төлеу керек.",
+   "4.5. Сервистің жұмыс істеуі үшін интернет және заманауи браузер қажет."]],
+  ["5. Сервистің анықтамалық сипаты. Жауапкершілік",[
+   "5.1. Сервис анықтамалық-есептеу сипатында. Есеп 2026 жылғы желтоқсанға енгізілген нормалар (ҚР Үкіметінің № 1193 қаулысы, № 191 Қағидалар, БЛА 17 697 ₸ және т.б.) бойынша Сатып алушының өзі енгізген деректер негізінде орындалады.",
+   "5.2. Есеп нәтижесі ресми құжат, жалақы парағы немесе тарификация болып табылмайды және жұмыс берушіге міндеттеме жүктемейді. Еңбекақының түпкілікті мөлшерін жұмыс беруші (бухгалтерия) Қазақстан Республикасының қолданыстағы нормативтік құқықтық актілеріне, еңбек және ұжымдық шартқа сәйкес айқындайды.",
+   "5.3. Сатушы Сатып алушының есептеулер негізінде қабылдаған шешімдері үшін, сондай-ақ дұрыс енгізілмеген деректерден, еңбекақы төлеудің жеке шарттарынан немесе нормалар енгізілген күннен кейінгі нормативтік актілердің өзгеруінен туындаған жұмыс беруші есептеулерімен айырмашылықтар үшін жауап бермейді.",
+   "[old]5.4. Сатушы нормалардың өзектілігі үшін ақылға қонымды күш салады, бірақ Сервистің үздіксіз жұмысына кепілдік бермейді (ол интернетке, Google-ге және беттерді орналастыруға байланысты) және үшінші тұлғалардың кінәсінен болған іркілістер үшін жауап бермейді.",
+   "[bot]5.4. Сатушы нормалардың өзектілігі үшін ақылға қонымды күш салады, бірақ Сервистің үздіксіз жұмысына кепілдік бермейді (ол интернетке, беттерді орналастыруға және Google, Cloudflare, WhatsApp сервистеріне байланысты) және үшінші тұлғалардың кінәсінен болған іркілістер үшін жауап бермейді.",
+   "5.5. Осы бөлім заң бойынша болдырмауға болмайтын Сатушының жауапкершілігін, оның ішінде «Тұтынушылардың құқықтарын қорғау туралы» Қазақстан Республикасының Заңы бойынша жауапкершілікті жоймайды."]],
+  ["6. Төленген ақшаны қайтару",[
+   "6.1. Сатып алушы қолжетімділікті жеке қажеттілігі үшін сатып алатын жеке тұлға болса, тараптардың қатынастарына «Тұтынушылардың құқықтарын қорғау туралы» Қазақстан Республикасының Заңы қолданылады.",
+   "6.2. Сатушы төлемді қайтарады: а) толық — қолжетімділік коды іске қосылмаған болса, Сатып алушының талабы бойынша; б) мерзімнің пайдаланылмаған бөлігінің құнын — Сатушының кінәсінен қолжетімділік берілмесе немесе Сервис жұмыс істемесе және ақау ақылға қонымды мерзімде жойылмаса.",
+   "6.3. Код іске қосылып, қызмет тиісінше көрсетілгеннен кейін (цифрлық қызмет көрсетілді) төлем қайтарылмайды, 6.2-тармақтың «б» тармақшасында көрсетілген жағдайлардан басқа.",
+   "6.4. Қайтару туралы өтінішті кодты көрсетіп немесе чекті қоса тіркеп, WhatsApp {WA} нөміріне жіберіңіз. Сатушы өтінішті қарап, шешімін 10 күнтізбелік күн ішінде хабарлайды. Өтініш қанағаттандырылса, ақша төлем жасалған Kaspi картасына немесе шотына қайтарылады; түсу мерзімі банкке байланысты."]],
+  ["7. Жеке деректер",[
+   "7.1. Жеке деректерді өңдеу <a href=\"#privacy\" data-lgl-open=\"privacy\">Құпиялылық саясатында</a> сипатталған, ол осы офертаның ажырамас бөлігі болып табылады."]],
+  ["8. Офертаны өзгерту және оның қолданылу мерзімі",[
+   "8.1. Сатушы офертаны өзгертуге құқылы. Жаңа редакция сайтта жарияланған сәттен бастап күшіне енеді және жарияланғаннан кейінгі төлемдерге қолданылады. Төленіп қойған қолжетімділікке төлем кезінде қолданыста болған редакция қолданылады.",
+   "8.2. Оферта Сатушы оны сайтта жариялау арқылы қайтарып алғанға дейін қолданылады."]],
+  ["9. Дауларды шешу",[
+   "9.1. Даулар келіссөздер жолымен шешіледі. Талап-арызды WhatsApp {WA} нөміріне жолдауға болады; Сатушы 10 күнтізбелік күн ішінде жауап береді.",
+   "9.2. Келісімге қол жеткізілмесе, дау Қазақстан Республикасының заңнамасында белгіленген тәртіппен қаралады: Сатып алушы тұтынушылардың құқықтарын қорғау саласындағы уәкілетті органға немесе сотқа жүгінуге құқылы. Шартқа Қазақстан Республикасының құқығы қолданылады."]],
+  ["10. Сатушының деректемелері",[
+   "{IP}<br>ЖСН/БСН: {IIN}<br>Мекенжайы: {ADDR}<br>Телефон / WhatsApp: {WA}"]]
+ ]},
+ privacy:{t:"Құпиялылық саясаты",s:"жеке деректерді өңдеу туралы",secs:[
+  ["1. Жалпы ережелер",[
+   "1.1. Бұл саясат {IP}, ЖСН/БСН {IIN} (бұдан әрі — Оператор) «Педагог тарификаторы» сервисін (бұдан әрі — Сервис) пайдаланған кезде деректерді қалай өңдейтінін түсіндіреді. Ол Қазақстан Республикасының 2013 жылғы 21 мамырдағы № 94-V «Дербес деректер және оларды қорғау туралы» Заңына сәйкес жасалған.",
+   "[old]1.2. Сервисті пайдалану, қолжетімділік кодын енгізу немесе сатып алу үшін WhatsApp арқылы жазу — төменде сипатталған деректерді өңдеуге келісім беруді білдіреді.",
+   "[bot]1.2. Сервисті пайдалану, қолжетімділік кодын енгізу немесе сатып алу үшін WhatsApp арқылы (Сервис ботына немесе Операторға) жазу — төменде сипатталған деректерді өңдеуге, оның ішінде оларды Қазақстан Республикасының аумағынан тыс серверлерде сақтауға (5-бөлім) келісім беруді білдіреді."]],
+  ["2. Қандай деректер өңделеді",[
+   ["[old]<b>Қолжетімділік коды және құрылғы идентификаторы.</b> Құрылғы идентификаторы — браузеріңізде кездейсоқ жасалатын нөмір, ол сіздің жеке басыңызды тікелей көрсетпейді; ол браузер жадында (localStorage) сақталады. Кодты тексеру үшін серверге тек код, құрылғы идентификаторы және сұрау түрі (тексеру немесе есептеу) жіберіледі.",
+    "[old]<b>Кестедегі қызметтік жазбалар:</b> код күйі, іске қосу күні, соңғы тексеру күні, орындалған есептеулер есептегіші, қолжетімділік мерзімі.",
+   "[bot]<b>Қолжетімділік коды және құрылғы идентификаторы.</b> Құрылғы идентификаторы — браузеріңізде кездейсоқ жасалатын нөмір, ол сіздің жеке басыңызды тікелей көрсетпейді; ол браузер жадында (localStorage) сақталады. Кодты тексеру және төлемге өтінім беру үшін серверге тек код, құрылғы идентификаторы, бет тілі және сұрау түрі жіберіледі.",
+    "[bot]<b>Қызметтік жазбалар:</b> код күйі, іске қосу күні, соңғы тексеру күні, орындалған есептеулер есептегіші, қолжетімділік мерзімі; бот арқылы төлегенде — өтінім нөмірі, оның күйі және өтінім бекітілген WhatsApp нөмірі.",
+    "<b>Тіл таңдауы</b> (localStorage, trf_lang кілті) — тек құрылғыңызда сақталады.",
+    "[old]<b>WhatsApp-қа хабарласу:</b> телефон нөмірі, профильдегі аты, хат алмасу мазмұны, төлем чегі. Олар код беру, қолдау көрсету және ақшаны қайтару үшін пайдаланылады. Қолдау көрсету үшін Оператор кестеге сатып алушы туралы белгі (мысалы, аты немесе нөмірі) енгізуі мүмкін.",
+    "[bot]<b>WhatsApp ботына жазылған хабарламалар:</b> телефон нөмірі, ботқа жазылған хабарламалар мәтіні (мысалы, өтінім нөмірі) және жіберілген чек: файлдың өзі, одан оқылған мәтін (сома, күні мен уақыты, чек нөмірі, сатушы және чекте көрсетілген түрдегі төлеушінің аты), файл туралы мәліметтер (ол қай бағдарламада жасалғаны, қалай безендірілгені) және тексеру нәтижесі. Бұл деректер төлемді растау, код беру және бір чекті екі рет қабылдамау үшін қажет.",
+    "[bot]<b>WhatsApp арқылы Операторға хабарласу:</b> телефон нөмірі, профильдегі аты, хат алмасу мазмұны, төлем чегі. Олар код беру, қолдау көрсету және ақшаны қайтару үшін пайдаланылады. Қолдау көрсету үшін Оператор қызметтік жазбаларға сатып алушы туралы белгі (мысалы, аты немесе нөмірі) енгізуі мүмкін.",
+    "<b>Төлем.</b> Төлемді Kaspi қабылдап, өңдейді; Оператор картаңыздың деректерін көрмейді және төлемнің растамасын ғана алады (сома, күні, чекте немесе үзіндіде көрінетін көлемдегі төлеуші).",
+    "[old]<b>Техникалық деректер.</b> Сервис беттері GitHub Pages-те орналасқан, ал кодты тексеруді Google Apps Script скрипті орындайды; олардың операторлары өз ережелері бойынша IP-мекенжайды және браузер туралы мәліметтерді автоматты түрде тіркеуі мүмкін. Оператор бұл журналдарды басқармайды және пайдаланбайды.",
+    "[bot]<b>Техникалық деректер.</b> Сервис беттері GitHub Pages-те орналасқан; бот пен кодты тексеру Cloudflare Workers-те, бұрынғы кодты тексеру Google Apps Script-те жұмыс істейді. Теріс пайдаланудан қорғану үшін бот бір IP-мекенжайдан келген сұраулар санын есептейді: мекенжайдың өзі сақталмайды, оның қайтымсыз ізі (хеш) бір тәуліктен аспайтын мерзімге сақталады. Бұл алаңдардың операторлары өз ережелері бойынша IP-мекенжайды және браузер туралы мәліметтерді автоматты түрде тіркеуі мүмкін. Оператор бұл журналдарды басқармайды және пайдаланбайды."]]],
+  ["3. Қандай деректер жиналмайды",[
+   "3.1. Калькуляторға енгізген деректеріңіз (стаж, санат, лауазым, сағаттар, қосымша ақылар, есеп нәтижесі) серверге жіберілмейді және Оператор оларды сақтамайды. Олар тек құрылғыңыздағы браузерде өңделеді; ыңғайлы болу үшін сол құрылғының браузер жадында (localStorage) сақталады және «Тазалау» түймесімен немесе браузер деректерін тазалау арқылы жойылады.",
+   "[old]3.2. Сервис аты-жөніңізді, мектебіңізді және пәніңізді сұрамайды.",
+   "[bot]3.2. Сервис аты-жөніңізді, мектебіңізді және пәніңізді сұрамайды. Сіз жіберетін Kaspi чегінде төлеушінің аты көрсетілуі мүмкін (2-бөлімді қараңыз).",
+   "3.3. Сервисте аналитика, жарнамалық cookie-файлдар, пиксельдер және үшінші тарап трекерлері жоқ."]],
+  ["4. Өңдеу мақсаттары",[
+   ["[old]кодты тексеру және оны құрылғыға байлау;","[old]қолжетімділік беру және оның мерзімін есепке алу;","[old]пайдаланушыларға қолдау көрсету;","[old]ақшаны қайтару және талап-арыздарды қарау;","[old]төлемдерді есепке алу және Қазақстан Республикасы заңнамасының талаптарын орындау.",
+   "[bot]кодты тексеру және оны құрылғыға байлау;","[bot]қолжетімділік беру және оның мерзімін есепке алу;","[bot]төлем чектерін тексеру, жалған чектерден және теріс пайдаланудан қорғау;","[bot]пайдаланушыларға қолдау көрсету;","[bot]ақшаны қайтару және талап-арыздарды қарау;","[bot]төлемдерді есепке алу және Қазақстан Республикасы заңнамасының талаптарын орындау."]]],
+  ["5. Сақтау және мерзімдері",[
+   "[old]5.1. Қызметтік кесте Google Кестелерінде (Google Sheets, Apps Script) Google серверлерінде сақталады, олар Қазақстан Республикасының аумағынан тыс жерде орналасуы мүмкін. Хат алмасу WhatsApp-та сақталады.",
+   "[old]5.2. Деректер қолжетімділік қолданылатын мерзім бойы және одан кейін — заңнамада өзгеше талап етілмесе, төлемдерді есепке алу, ақшаны қайтару және даулар үшін қажетті уақыт бойы сақталады. Содан кейін олар жойылады немесе иесіздендіріледі.",
+   "[bot]5.1. Қызметтік жазбалар Google Кестелерінде (Google Sheets, Apps Script) және Cloudflare D1 дерекқорында, Google және Cloudflare серверлерінде сақталады, олар Қазақстан Республикасының аумағынан тыс жерде орналасуы мүмкін. Хат алмасу WhatsApp-та сақталады.",
+   "[bot]5.2. Чек файлдары және олардан оқылған мәтін 30 күннен аспайтын мерзімге, төлемге өтінімдер 30 күннен аспайтын мерзімге, қабылданған чектер мен ботпен хат алмасу туралы жазбалар (телефон нөмірі, сома, күні, чек нөмірі) 400 күнге дейін, қолжетімділік кодтары туралы жазбалар қолжетімділік аяқталғаннан кейін бір жылға дейін сақталады. Қалған деректер қолжетімділік қолданылатын мерзім бойы және одан кейін — заңнамада өзгеше талап етілмесе, төлемдерді есепке алу, ақшаны қайтару және даулар үшін қажетті уақыт бойы сақталады. Содан кейін олар жойылады немесе иесіздендіріледі."]],
+  ["6. Үшінші тұлғаларға беру",[
+   "6.1. Оператор деректерді сатпайды және жарнама үшін бермейді.",
+   "[old]6.2. Деректерді инфрақұрылымдық сервистер өз ережелері бойынша өңдейді: Google (кесте және сервер скрипті), GitHub (беттерді орналастыру), Kaspi (төлем), WhatsApp (хат алмасу).",
+   "[bot]6.2. Деректерді инфрақұрылымдық сервистер өз ережелері бойынша өңдейді: Google (кесте және сервер скрипті), Cloudflare (бот және оның дерекқоры), GitHub (беттерді орналастыру), Kaspi (төлем), WhatsApp / Meta (хат алмасу және бот хабарламаларын жеткізу).",
+   "6.3. Заңда көзделген жағдайларда деректер мемлекеттік органдардың талабы бойынша берілуі мүмкін."]],
+  ["7. Деректерді қорғау",[
+   "[old]7.1. Кестеге тек Оператор қол жеткізе алады. Код пен құрылғы идентификаторы серверге қорғалған байланыс (HTTPS) арқылы жіберіледі, код бір құрылғыға байланады.",
+   "[bot]7.1. Қызметтік жазбалар мен жіберілген чектерге тек Оператор қол жеткізе алады; чектерді тексеру беті құпиясөзбен қорғалған. Деректер қорғалған байланыс (HTTPS) арқылы жіберіледі, код бір құрылғыға байланады, ал бот тек WhatsApp қол қойған хабарламаларды қабылдайды."]],
+  ["8. Сіздің құқықтарыңыз",[
+   "8.1. Қазақстан Республикасының заңнамасына сәйкес сіз: өз деректеріңіз туралы ақпарат алуға; деректерді нақтылауды, бұғаттауды немесе жоюды талап етуге; өңдеуге берілген келісімді қайтарып алуға (бұл жағдайда Сервиске қолжетімділік беру мүмкін болмауы ықтимал); уәкілетті органға немесе сотқа жүгінуге құқылысыз.",
+   "8.2. Өтінішті WhatsApp {WA} нөміріне жіберіңіз. Жауап заңда белгіленген мерзімде беріледі."]],
+  ["9. Саясаттың өзгеруі",[
+   "9.1. Жаңа редакция осы бетте жарияланады және жарияланған сәттен бастап күшіне енеді."]],
+  ["10. Оператордың байланыс деректері",[
+   "{IP}<br>ЖСН/БСН: {IIN}<br>Мекенжайы: {ADDR}<br>Телефон / WhatsApp: {WA}"]]
+ ]},
+ ui:{close:"Жабу",other_privacy:"Құпиялылық саясаты",other_oferta:"Жария оферта",
+  seller:"Сатушы:",contact:"Байланыс:",oferta:"Жария оферта",privacy:"Құпиялылық саясаты",
+  accept:"Қолжетімділікті төлеу арқылы сіз <a href=\"#oferta\" data-lgl-open=\"oferta\">Жария оферта</a> талаптарымен келісесіз",
+  rights:"Барлық құқықтар қорғалған.",date:"Редакция: ",ip:"ЖК",iin:"ЖСН/БСН",site:"Педагог тарификаторы"}
+}};
+
+
+(function(){
+var S=TRF_SELLER,T=TRF_TEXTS,cur=null,opener=null,ov,box,hd,bd,ft,ttl,sub,xb;
+function lang(){return document.documentElement.lang==='kk'?'kk':'ru'}
+function ph(v){return /^\{\{.*\}\}$/.test(v)?'<mark class="lgl-ph">'+v+'</mark>':v}
+function nb(s){return s.replace(/ /g,'\u00a0')}
+function sub_(s,l){return s.replace(/\{(IP|IIN|ADDR|WA|PRICE)\}/g,function(m,k){
+ if(k==='IP')return T[l].ui.ip+'\u00a0«'+ph(S.name)+'»';
+ if(k==='IIN')return ph(S.iin);
+ if(k==='ADDR')return ph(l==='kk'&&S.addressKk?S.addressKk:S.address);
+ if(k==='PRICE')return nb(S.price);
+ return '<a href="'+S.wa+'" target="_blank" rel="noopener">'+nb(S.phone)+'</a>'})}
+function sellerLine(l){return T[l].ui.ip+'\u00a0«'+ph(S.name)+'», '+T[l].ui.iin+'\u00a0'+ph(S.iin)}
+function links(l){var u=T[l].ui;return '<a href="#oferta" data-lgl-open="oferta">'+u.oferta+'</a><a href="#privacy" data-lgl-open="privacy">'+u.privacy+'</a>'}
+function renderStatic(){
+ var l=lang(),u=T[l].ui,els=document.querySelectorAll('[data-lgl]'),i,k,e;
+ for(i=0;i<els.length;i++){e=els[i];k=e.getAttribute('data-lgl');
+  if(k==='foot')e.innerHTML='<div class="lgl-foot"><p>'+u.seller+' '+sellerLine(l)+'</p><p>'+u.contact+' <a href="'+S.wa+'" target="_blank" rel="noopener">WhatsApp '+nb(S.phone)+'</a></p><p class="lgl-links">'+links(l)+'</p><p class="lgl-c">© 2026 '+u.site+'. '+u.ip+'\u00a0«'+ph(S.name)+'».</p></div>';
+  else if(k==='mini')e.innerHTML='<div class="lgl-mini"><div>'+links(l)+'</div><div>'+sellerLine(l)+'</div><div><a href="'+S.wa+'" target="_blank" rel="noopener">'+nb(S.phone)+'</a> · © 2026</div></div>';
+  else if(k==='accept')e.innerHTML=u.accept}
+}
+/* Бот WhatsApp: абзацы с пометкой [bot] показываются, только когда бот включён (заданы TRF_BOT_URL и TRF_BOT_WA),
+   абзацы с пометкой [old] — только когда он выключен. Пока бот выключен, оферта и политика такие же, как на сайте сейчас. */
+function botOn(){return !!(window.TRF_BOT_URL&&/^https?:\/\//.test(window.TRF_BOT_URL)&&String(window.TRF_BOT_WA||'').replace(/\D/g,''))}
+function botPick(p){
+ if(p.indexOf('[bot]')===0)return botOn()?p.slice(5):null;
+ if(p.indexOf('[old]')===0)return botOn()?null:p.slice(5);
+ return p}
+function body(name,l){var d=T[l][name],h='<p style="color:#566270;font-size:.88rem;margin-top:10px">'+T[l].ui.date+ph(botOn()&&S.dateBot?S.dateBot:S.date)+'</p>',i,j,sec,ps,p;
+ for(i=0;i<d.secs.length;i++){sec=d.secs[i];h+='<h3>'+sec[0]+'</h3>';ps=sec[1];
+  for(j=0;j<ps.length;j++){p=ps[j];
+   if(typeof p==='string'){p=botPick(p);if(p!==null)h+='<p>'+sub_(p,l)+'</p>';}
+   else{h+='<ul>';for(var q=0;q<p.length;q++){var pq=botPick(p[q]);if(pq!==null)h+='<li>'+sub_(pq,l)+'</li>';}h+='</ul>'}}}
+ return h}
+function build(){
+ ov=document.createElement('div');ov.className='lgl-ov';ov.hidden=true;
+ ov.innerHTML='<div class="lgl-box" role="dialog" aria-modal="true" aria-labelledby="lgl-t" tabindex="-1"><div class="lgl-hd"><h2 id="lgl-t"><span id="lgl-tt"></span><span class="lgl-sub" id="lgl-ts"></span></h2><button type="button" class="lgl-x" id="lgl-x">×</button></div><div class="lgl-bd" id="lgl-bd" tabindex="0"></div><div class="lgl-ft"><button type="button" class="lgl-sw" id="lgl-sw"></button><button type="button" class="lgl-cl" id="lgl-cl"></button></div></div>';
+ document.body.appendChild(ov);
+ box=ov.firstChild;bd=document.getElementById('lgl-bd');
+ ov.addEventListener('mousedown',function(e){if(e.target===ov)close()},false);
+ ov.addEventListener('touchend',function(e){if(e.target===ov){e.preventDefault();close()}},false);
+ document.getElementById('lgl-x').onclick=close;document.getElementById('lgl-cl').onclick=close;
+ document.getElementById('lgl-sw').onclick=function(){show(cur==='oferta'?'privacy':'oferta',true)};
+}
+function fillModal(){
+ var l=lang(),u=T[l].ui,d=T[l][cur];
+ document.getElementById('lgl-tt').textContent=d.t;document.getElementById('lgl-ts').textContent=d.s;
+ document.getElementById('lgl-x').setAttribute('aria-label',u.close);document.getElementById('lgl-x').title=u.close;
+ document.getElementById('lgl-cl').textContent=u.close;
+ document.getElementById('lgl-sw').textContent=cur==='oferta'?u.other_privacy:u.other_oferta;
+ bd.innerHTML=body(cur,l);
+}
+/* адрес шага (#/pay и т. п.) запоминается и возвращается при закрытии документа */
+var back='';
+function setHash(h){try{history.replaceState(null,'',location.pathname+location.search+(h?'#'+h:''))}catch(e){}}
+function show(name,keep){
+ if(!ov)build();
+ var first=ov.hidden;cur=name;fillModal();bd.scrollTop=0;
+ if(first){back=/^#\//.test(location.hash)?location.hash.slice(1):back;opener=document.activeElement;ov.hidden=false;document.documentElement.className+=' lgl-lock'}
+ setHash(name);box.focus();
+}
+function close(){
+ if(!ov||ov.hidden)return;ov.hidden=true;cur=null;
+ document.documentElement.className=document.documentElement.className.replace(/\s*lgl-lock/g,'');
+ setHash(back);
+ try{if(opener&&opener.focus&&document.body.contains(opener))opener.focus()}catch(e){}opener=null}
+function fromHash(){var h=(location.hash||'').replace('#','').toLowerCase();
+ if(h==='oferta'||h==='offer')show('oferta');else if(h==='privacy'||h==='politika')show('privacy');else if(ov&&!ov.hidden){ov.hidden=true;cur=null;document.documentElement.className=document.documentElement.className.replace(/\s*lgl-lock/g,'')}}
+document.addEventListener('click',function(e){var t=e.target;while(t&&t!==document&&!(t.getAttribute&&t.getAttribute('data-lgl-open')))t=t.parentNode;
+ if(t&&t!==document){e.preventDefault();show(t.getAttribute('data-lgl-open'))}},false);
+document.addEventListener('keydown',function(e){
+ if(!ov||ov.hidden)return;
+ if(e.key==='Escape'||e.keyCode===27){e.preventDefault();close();return}
+ if(e.key==='Tab'||e.keyCode===9){var f=box.querySelectorAll('button,a[href],[tabindex="0"]'),a=f[0],z=f[f.length-1];
+  if(e.shiftKey&&(document.activeElement===a||document.activeElement===box)){e.preventDefault();z.focus()}
+  else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}},false);
+window.addEventListener('hashchange',fromHash,false);
+function refresh(){renderStatic();if(ov&&!ov.hidden){var st=bd.scrollTop;fillModal();bd.scrollTop=st}}
+renderStatic();
+try{new MutationObserver(function(){refresh()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}catch(e){}
+window.__trfLegal={open:show,close:close,refresh:refresh};
+if(location.hash)fromHash();
+})();
+</script>
+</body>
+</html>

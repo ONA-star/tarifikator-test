@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тарификатор педагога — расчёт зарплаты</title>
+<meta name="description" content="Расчёт зарплаты работника школы Казахстана по ПП РК № 1193 и Правилам № 191: оклад, доплаты, налоги и сумма на руки.">
+<meta name="theme-color" content="#14123f">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23352bb5'/%3E%3Cpath d='M18 33l10 10 19-22' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+/* ===== НАСТРОЙКА: адрес веб-приложения Google Apps Script (между кавычками) ===== */
+var TRF_API_URL = "https://script.google.com/macros/s/AKfycbyRoEvYfzISuCI2Aeya95f5DTcDqzkmyhxb-DhC9orHAb3SDX0FGsg87sDXuTIcoCpY/exec";
+</script>
+<script>
+/* ===== Тарифы: 7 дней / 1 год ===== */
+var TRF_PLANS={w:{price:"990 ₸",ru:"7 дней",kk:"7 күн"},y:{price:"1 990 ₸",ru:"1 год",kk:"1 жыл"}};
+var TRF_PL=(function(){
+ var sel="y",lang="ru",renew=false;
+ try{var s0=localStorage.getItem("trf_plan");if(s0==="w"||s0==="y")sel=s0}catch(e){}
+ function P(){return TRF_PLANS[sel]}
+ function T(r,k){return lang==="kk"?k:r}
+ function nb(s){return String(s).replace(/ /g,"\u00a0")}
+ function waText(){var p=P();return T("Здравствуйте! Хочу купить доступ к Тарификатору педагога, тариф «"+p.ru+" — "+p.price+"». Отправляю чек об оплате в Kaspi.","Сәлеметсіз бе! Педагог тарификаторына «"+p.kk+" — "+p.price+"» тарифі бойынша қолжетімділік сатып алғым келеді. Kaspi арқылы төлем чегін жіберемін.")}
+ function buyTxt(){var p=P();return renew?T("Продлить: "+p.ru+" — "+nb(p.price)+" в Kaspi","Ұзарту: "+p.kk+" — Kaspi арқылы "+nb(p.price)):T("Купить "+p.ru+" за "+nb(p.price)+" в Kaspi","Kaspi арқылы "+p.kk+" — "+nb(p.price)+" төлеу")}
+ function noteTxt(){return T("В Kaspi введите сумму "+nb(P().price),"Kaspi-де "+nb(P().price)+" соманы енгізіңіз")}
+ function render(l){if(l)lang=l==="kk"?"kk":"ru";
+  var bs=document.querySelectorAll("[data-plan]");
+  for(var i=0;i<bs.length;i++){var k=bs[i].getAttribute("data-plan"),pp=TRF_PLANS[k],on=k===sel;
+   bs[i].className="plan"+(on?" on":"");bs[i].setAttribute("aria-checked",on?"true":"false");
+   var tm=bs[i].querySelector(".pt");if(tm)tm.textContent=T(pp.ru,pp.kk);
+   var bd=bs[i].querySelector(".pb");if(bd)bd.textContent=k==="y"?T("выгоднее","тиімдірек"):T("попробовать","байқап көру")}
+  var g=document.getElementById("gplan");if(g)g.setAttribute("aria-label",T("Тариф","Тариф"));
+  var wa=document.getElementById("gwa");if(wa)wa.href="https://wa.me/77074059855?text="+encodeURIComponent(waText());
+  var n=document.getElementById("gnote");if(n)n.textContent=noteTxt();
+  var b=document.getElementById("buy");if(b)b.textContent=buyTxt()}
+ document.addEventListener("click",function(e){var t=e.target;while(t&&t!==document&&!(t.getAttribute&&t.getAttribute("data-plan")))t=t.parentNode;
+  if(!t||t===document)return;e.preventDefault();sel=t.getAttribute("data-plan")==="w"?"w":"y";try{localStorage.setItem("trf_plan",sel)}catch(x){}render()},false);
+ return{buy:function(r,l){renew=!!r;if(l)lang=l==="kk"?"kk":"ru";return buyTxt()},note:function(l){if(l)lang=l==="kk"?"kk":"ru";return noteTxt()},render:render,sel:function(){return sel},wa:waText};
+})();
+</script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:#f4f5fb;color:#161a33;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,p,ul{margin:0;padding:0}a{color:#4b2fd0}
+.wrap{max-width:1160px;margin:0 auto;padding:0 16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.req{color:#e5322d;font-weight:800}
+/* gate */
+.gate{min-height:100vh;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:24px 16px;padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom));color:#fff;background:#14123f;background:linear-gradient(155deg,#0d0f33 0%,#241a7a 55%,#5a2fd1 100%)}
+.gcard{width:100%;max-width:420px;background:#fff;color:#161a33;border-radius:24px;padding:28px 22px;box-shadow:0 30px 60px rgba(5,5,40,.45)}
+.glogo{width:52px;height:52px;border-radius:16px;background:#352bb5;background:linear-gradient(135deg,#2a2398,#6a3bf0);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;margin-bottom:16px}
+.gcard h1{font-size:25px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+.gcard .gs{color:#555b78;margin-top:8px;font-size:16px}
+.gcard label{display:block;font-weight:700;font-size:15px;margin:22px 0 8px}
+#gcode{width:100%;font:inherit;font-size:20px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:14px 16px;min-height:56px;border:2px solid #d6d9ea;border-radius:14px;color:#161a33;background:#fff;-webkit-appearance:none;appearance:none}
+#gcode:focus{outline:none;border-color:#6a3bf0}
+.lsw{display:-webkit-inline-flex;display:inline-flex;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);border-radius:99px;padding:3px}
+.lsw button{font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:36px;min-width:50px;padding:0 12px;border:0;border-radius:99px;background:transparent;color:#fff;cursor:pointer;-webkit-appearance:none;appearance:none}
+.lsw button.on{background:#fff;color:#241a7a}
+.gate{position:relative}
+.gate .lsw{position:absolute;top:14px;top:max(14px,env(safe-area-inset-top));right:16px;right:max(16px,env(safe-area-inset-right))}
+.brandrow{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between}
+.btn{display:block;width:100%;min-height:56px;padding:15px 20px;border:0;border-radius:16px;font:inherit;font-weight:700;font-size:18px;line-height:1.25;text-align:center;text-decoration:none;color:#fff;cursor:pointer;background:#F14635;background:linear-gradient(180deg,#ff5a46 0%,#ec3b29 100%);box-shadow:0 10px 24px rgba(241,70,53,.32);-webkit-appearance:none;appearance:none}
+.btn:disabled{opacity:.6}
+#gbtn{margin-top:14px}
+.gmsg{margin-top:12px;font-size:15px;border-radius:12px;padding:10px 12px}
+.gmsg.bad{background:#fdecea;color:#b4261b}
+.gmsg.info{background:#eef0ff;color:#3d3a7a}
+.gnote{font-size:13.5px;color:#6b7090;text-align:center;margin-top:8px}
+.galt{margin-top:22px;padding-top:18px;border-top:1px solid #e6e8f3;font-size:15px;color:#555b78}
+.galt a{display:block;min-height:48px;line-height:1.3;padding:13px 12px;text-align:center;border-radius:14px;font-weight:700;text-decoration:none;margin-top:10px}
+.buy{background:#fff1ef;color:#d2321f}
+.wa{border:2px solid #25D366;color:#0d7a3e;padding:11px 12px!important}
+.plans{display:-webkit-flex;display:flex;gap:10px;margin-top:10px}
+.plan{-webkit-flex:1;flex:1;min-width:0;position:relative;font:inherit;text-align:center;cursor:pointer;border:2px solid #d6d9ea;border-radius:14px;background:#fff;color:#161a33;padding:12px 6px 10px;min-height:72px;-webkit-appearance:none;appearance:none}
+.plan b{display:block;font-size:20px;font-weight:800;line-height:1.15;white-space:nowrap}
+.plan .pt{display:block;font-size:14.5px;color:#555b78;margin-top:2px}
+.plan .pb{position:absolute;top:-9px;left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);font-size:11px;font-weight:700;line-height:1;white-space:nowrap;background:#eef0f7;color:#555b78;border-radius:99px;padding:3px 7px}
+.plan.on{border-color:#6a3bf0;background:#f3efff;box-shadow:0 0 0 3px rgba(106,59,240,.15)}
+.plan.on .pb{background:#6a3bf0;color:#fff}
+.plan[data-plan=y] .pb{background:#ffe9c7;color:#8a5200}.plan.on[data-plan=y] .pb{background:#ec3b29;color:#fff}
+/* app header */
+.top{color:#fff;background:#14123f;background:linear-gradient(155deg,#0d0f33 0%,#241a7a 55%,#5a2fd1 100%);padding:18px 0 26px;padding-top:max(18px,env(safe-area-inset-top))}
+.brand{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;font-weight:700;font-size:16px}
+.logo{width:32px;height:32px;border-radius:10px;background:#fff;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;margin-right:10px}
+.top h1{font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin-top:18px}
+.top p{color:#d6d3f5;margin-top:8px;font-size:16px;max-width:620px}
+.acts{margin-top:16px}
+.acts button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:10px 16px;border-radius:12px;cursor:pointer;margin:0 8px 8px 0;-webkit-appearance:none;appearance:none}
+.a1{background:#fff;color:#241a7a;border:0}
+.a2{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
+/* layout */
+.lay{padding-top:20px;padding-bottom:110px}
+.legend{font-size:15px;color:#555b78;margin:0 0 12px}
+.step{background:#fff;border-radius:20px;padding:20px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(20,18,63,.05),0 8px 28px rgba(20,18,63,.06)}
+.sh{display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;margin-bottom:14px}
+.sn{-webkit-flex:none;flex:none;width:36px;height:36px;border-radius:12px;background:#352bb5;background:linear-gradient(135deg,#2a2398,#6a3bf0);color:#fff;font-weight:800;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;margin-right:12px}
+.sh h2{font-size:19px;line-height:1.3;font-weight:750}
+.sh p{color:#6b7090;font-size:14.5px;margin-top:2px}
+.opt{display:inline-block;font-size:12px;font-weight:600;color:#6b7090;background:#eef0f7;border-radius:99px;padding:2px 8px;vertical-align:2px;margin-left:4px}
+.fld{margin-top:14px}.fs>.fld:first-child{margin-top:0}
+.lb{display:block;font-weight:650;font-size:15px;margin-bottom:6px}
+.fld input[type=text],.sel select{width:100%;font:inherit;font-size:16px;min-height:50px;padding:12px 14px;border:1.5px solid #d6d9ea;border-radius:12px;background:#fff;color:#161a33;-webkit-appearance:none;appearance:none;border-radius:12px}
+.sel{position:relative}.sel select{padding-right:40px;text-overflow:ellipsis}
+.sel:after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;margin-top:-6px;border-right:2px solid #5a2fd1;border-bottom:2px solid #5a2fd1;-webkit-transform:rotate(45deg);transform:rotate(45deg);pointer-events:none}
+.fld input:focus,.sel select:focus{outline:none;border-color:#6a3bf0;box-shadow:0 0 0 3px rgba(106,59,240,.15)}
+.fld.bad input,.fld.bad select{border-color:#e5322d;background:#fffafa}
+.hint{font-size:13.5px;color:#6b7090;margin-top:5px}
+.err{font-size:14px;color:#c4261b;font-weight:600;margin-top:5px}
+.note{font-size:14px;color:#3d3a7a;background:#f0edff;border-radius:12px;padding:12px 14px}
+.grp{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5a2fd1;margin:20px 0 4px}
+.fs>.grp:first-child{margin-top:0}
+.tg{display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;cursor:pointer;min-height:48px;padding:6px 0;position:relative}
+.tg input{position:absolute;opacity:0;width:1px;height:1px}
+.sw{-webkit-flex:none;flex:none;width:46px;height:28px;border-radius:99px;background:#cfd3e4;position:relative;margin-right:12px;margin-top:1px;-webkit-transition:background .15s;transition:background .15s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);-webkit-transition:-webkit-transform .15s;transition:transform .15s}
+.tg input:checked+.sw{background:#5a2fd1}
+.tg input:checked+.sw:after{-webkit-transform:translateX(18px);transform:translateX(18px)}
+.tg input:focus+.sw{box-shadow:0 0 0 3px rgba(106,59,240,.25)}
+.tl{font-size:15.5px;line-height:1.35;padding-top:3px}.tl small{display:block;font-size:13.5px;color:#6b7090;margin-top:2px}
+.f-tog{margin-top:6px}
+/* result */
+.res{background:#fff;border-radius:22px;padding:20px 18px;box-shadow:0 2px 4px rgba(20,18,63,.05),0 20px 50px rgba(53,43,181,.14);border:1px solid #e4e1fb;scroll-margin-top:12px}
+.rc-h{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5a2fd1}
+.rc-sub{font-size:14.5px;color:#555b78;margin-top:4px}
+.net{margin-top:14px;border-radius:18px;padding:16px 18px;color:#fff;background:#352bb5;background:linear-gradient(135deg,#2a2398,#6a3bf0)}
+.net span{display:block;font-size:14px;opacity:.85}.net b{display:block;font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.two{display:-webkit-flex;display:flex;margin-top:10px}
+.two div{-webkit-flex:1;flex:1;background:#f4f5fb;border-radius:14px;padding:10px 12px}.two div+div{margin-left:10px}
+.two span{display:block;font-size:13px;color:#6b7090}.two b{font-size:18px}
+.chk{margin-top:12px;border-radius:14px;padding:12px 14px;font-size:14.5px;font-weight:600}
+.chk.ok{background:#e3f8ee;color:#0b6b41}.chk.bad{background:#fdecea;color:#b4261b}.chk.warn{background:#fff4e0;color:#8a5200}
+.mod{margin-top:12px;border:1.5px dashed #c9bfff;border-radius:14px;padding:12px 14px;display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;font-size:14.5px}
+.mod small{display:block;color:#6b7090;font-size:13px;margin-top:2px}.mv{text-align:right;font-weight:800;font-size:18px;white-space:nowrap;margin-left:10px}.mv small{color:#0b8a52;font-weight:700}
+.det{margin-top:14px}.det summary{cursor:pointer;font-weight:700;min-height:44px;line-height:44px;list-style:none}
+.det summary::-webkit-details-marker{display:none}.det summary:after{content:" ▾";color:#5a2fd1}
+.rw{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;padding:9px 0;border-top:1px solid #eceef6;font-size:14.5px}
+.rt{padding-right:10px;min-width:0}.rt small{display:block;color:#7a7f99;font-size:12.5px;margin-top:2px;word-wrap:break-word;overflow-wrap:anywhere}
+.rm{font-weight:700;white-space:nowrap}.rw.tot{font-weight:700}.rw.big .rm{color:#352bb5;font-size:16px}
+.rn{font-size:13px;color:#6b7090;margin-top:10px}
+.empty{margin-top:12px;background:#f6f5ff;border-radius:14px;padding:14px}.empty p{margin-top:4px;font-size:14.5px;color:#555b78}.empty ul{margin-top:6px;padding-left:18px}.empty li{margin:4px 0}.empty a{font-weight:600}
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;box-shadow:0 -6px 24px rgba(20,18,63,.16);padding:10px 16px;padding-bottom:calc(10px + constant(safe-area-inset-bottom));padding-bottom:calc(10px + env(safe-area-inset-bottom));display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;-webkit-transition:-webkit-transform .2s;transition:transform .2s}
+.mbar.off{-webkit-transform:translateY(130%);transform:translateY(130%)}
+.mbar span{font-size:13px;color:#6b7090;display:block}.mbar b{font-size:19px;font-weight:800;color:#241a7a;white-space:nowrap}
+.mbar .mb{min-height:50px;padding:0 24px;border:0;border-radius:14px;font:inherit;font-weight:700;font-size:17px;color:#fff;cursor:pointer;background:#F14635;background:linear-gradient(180deg,#ff5a46,#ec3b29);box-shadow:0 6px 16px rgba(241,70,53,.3);-webkit-appearance:none;appearance:none}
+.btn.calc{margin-top:16px}
+.cn{font-size:14px;font-weight:600;color:#3d3a7a;margin-top:12px;text-align:center}
+.cnt{display:inline-block;margin-top:14px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);font-size:14px;font-weight:600;color:#fff}
+.chk a{color:inherit;font-weight:700}
+.foot{color:#7a7f99;font-size:13.5px;padding:10px 0 30px}
+.foot details{margin-top:10px}.foot summary{cursor:pointer;font-weight:600;min-height:44px;line-height:44px}
+.foot li{margin:4px 0 4px 18px}
+@media (min-width:900px){
+ .top h1{font-size:36px}
+ .lay{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-gap:24px;gap:24px;-webkit-align-items:start;align-items:start;padding-bottom:40px}
+ .side{position:-webkit-sticky;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;-webkit-overflow-scrolling:touch;border-radius:22px}
+ .mbar{display:none}
+ .step{padding:24px}
+ .fs{display:grid;grid-template-columns:1fr 1fr;grid-column-gap:16px;column-gap:16px}
+ .fs{grid-row-gap:14px;row-gap:14px}
+ .fs>.fld,.fs>.grp,.fs>.f-tog{margin-top:0}
+ .fs>.f-note,.fs>.grp{grid-column:1/-1}
+ .fs>.grp{padding-top:8px}
+}
+@supports (-webkit-touch-callout:none){.gate{min-height:-webkit-fill-available}}
+@media (max-width:359px){.net b{font-size:30px}.top h1{font-size:25px}}
+@media (prefers-reduced-motion:reduce){*{-webkit-transition:none!important;transition:none!important}}
+</style>
+<meta name="robots" content="noindex, nofollow" />
+</head>
+<body>
+<div id="testcopy-banner" style="background:#b45309;color:#fff;text-align:center;font:600 14px/1.4 Arial,sans-serif;padding:6px 10px">ТЕСТОВАЯ КОПИЯ — не рабочий сайт / СЫНАҚ КӨШІРМЕСІ</div>
+<div id="gate" class="gate" style="display:none">
+ <div class="lsw" role="group" aria-label="Тіл / Язык"><button type="button" data-lang="ru">Рус</button><button type="button" data-lang="kk">Қаз</button></div>
+ <div class="gcard">
+  <div class="glogo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+  <h1 id="gtitle">Введите код доступа</h1>
+  <p class="gs" id="gsub">Код приходит в WhatsApp после оплаты. Доступ на 7 дней или на 1 год, код работает на одном устройстве.</p>
+  <label for="gcode" id="glab">Код доступа</label>
+  <input id="gcode" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="TRF-XXXX-XXXX" maxlength="20">
+  <button id="gbtn" class="btn" type="button">Войти</button>
+  <p id="gmsg" class="gmsg" role="alert" style="display:none"></p>
+  <div class="galt">
+   <span id="gnc">Нет кода? Выберите тариф:</span>
+   <div class="plans" id="gplan" role="radiogroup" aria-label="Тариф"><button type="button" class="plan" data-plan="w" role="radio" aria-checked="false"><span class="pb">попробовать</span><b>990&nbsp;₸</b><span class="pt">7 дней</span></button><button type="button" class="plan on" data-plan="y" role="radio" aria-checked="true"><span class="pb">выгоднее</span><b>1&nbsp;990&nbsp;₸</b><span class="pt">1 год</span></button></div>
+   <a class="buy" id="buy" href="https://pay.kaspi.kz/pay/o0jt4epb" target="_blank" rel="noopener">Купить 1 год за 1 990 ₸ в Kaspi</a>
+   <p class="gnote" id="gnote">В Kaspi введите сумму 1 990 ₸</p>
+   <a class="wa" id="gwa" href="https://wa.me/77074059855" target="_blank" rel="noopener">Написать в WhatsApp</a>
+   <p class="gnote lgl-acc" data-lgl="accept"></p>
+  </div>
+  <div data-lgl="mini"><noscript><div class="lgl-mini">ИП «Тумарбек», ИИН/БИН 811123400861 · г. Алматы, ул. Щепкина, 35 · +7&nbsp;707&nbsp;405&nbsp;98&nbsp;55 · © 2026</div></noscript></div>
+ </div>
+</div>
+<div id="app" style="display:none">
+ <header class="top"><div class="wrap">
+  <div class="brandrow"><div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#352bb5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span id="brand">Тарификатор педагога</span></div><div class="lsw" role="group" aria-label="Тіл / Язык"><button type="button" data-lang="ru">Рус</button><button type="button" data-lang="kk">Қаз</button></div></div>
+  <h1 id="ah1">Рассчитайте свою зарплату</h1>
+  <p id="ap1">Заполните шаги ниже и нажмите «Рассчитать». Для расчёта нужен интернет. Нормы на декабрь 2026 года уже заложены.</p>
+  <p class="cnt" id="cnt" style="display:none"></p>
+  <div class="acts"><button class="a1" id="bex" type="button" data-act="ex">Пример: НВП</button><button class="a2" id="bclr" type="button" data-act="clr">Очистить</button></div>
+ </div></header>
+ <main class="wrap lay">
+  <form id="f" novalidate onsubmit="return false"></form>
+  <div class="side"><div id="res" class="res" aria-live="polite"></div></div>
+ </main>
+ <section id="ob" class="wrap ob" aria-label="Отпускные и больничные"></section>
+ <footer class="wrap foot">
+  <p><span id="f1">Вопросы:</span> <a href="https://wa.me/77074059855" target="_blank" rel="noopener">WhatsApp +7&nbsp;707&nbsp;405&nbsp;98&nbsp;55</a></p>
+  <p id="f2" style="margin-top:6px">Не является официальным государственным сервисом. Расчёт справочный: окончательные начисления определяет работодатель. Введённые данные хранятся только в вашем браузере.</p>
+  <div data-lgl="foot"><noscript><div class="lgl-foot"><p>Продавец: ИП «Тумарбек», ИИН/БИН 811123400861</p><p>Адрес: г. Алматы, ул. Щепкина, 35</p><p>Связь: <a href="https://wa.me/77074059855">WhatsApp +7&nbsp;707&nbsp;405&nbsp;98&nbsp;55</a></p><p class="lgl-c">© 2026 Тарификатор педагога. ИП «Тумарбек».</p></div></noscript></div>
+  <details><summary id="f3">Источники</summary><ul id="fsrc"></ul></details>
+ </footer>
+ <div id="mbar" class="mbar"><div><span id="ml"></span><b id="mbn"></b></div><button type="button" class="mb" id="mbb" data-act="calc">Рассчитать</button></div>
+</div>
+<noscript><p style="padding:20px">Для работы тарификатора включите JavaScript.<br>Тарификаторды пайдалану үшін JavaScript қосыңыз.</p></noscript>
+<script>(function(){var q="ru";function t(e,n){return q==="kk"?n:e}function T(e){return typeof e=="string"?e:q==="kk"?e[1]:e[0]}function He(){try{return localStorage.getItem("trf_lang")}catch(e){return null}}function me(e){try{localStorage.setItem("trf_lang",e)}catch(n){}}function Pe(){var e="";try{var n=/[?&]lang=(kk|ru)(?![A-Za-z])/i.exec(location.search);n&&(e=n[1].toLowerCase())}catch(o){}if(e)return me(e),e;var r=He();if(r==="kk"||r==="ru")return r;var s="";try{s=String(navigator.language||"")}catch(o){}return/^kk/i.test(s)?"kk":"ru"}q=Pe();const _=17697,X=4325,oe=85e3,N=16,Fe=[0,1,2,3,5,7,10,13,16,20,25],Z=["до 1 года","1–2 года","2–3 года","3–5 лет","5–7 лет","7–10 лет","10–13 лет","13–16 лет","16–20 лет","20–25 лет","свыше 25 лет"],Ve=[0,3,6,9,12,16,20,25],Ue=["до 3 лет","3–6 лет","6–9 лет","9–12 лет","12–16 лет","16–20 лет","20–25 лет","свыше 25 лет"];function he(e,n){let r=0;for(let s=0;s<n.length;s++)e>=n[s]&&(r=s);return r}const ke={B2:[[4.67,4.74,4.81,4.88,4.95,5.01,5.08,5.16,5.24,5.32,5.41],[4.39,4.5,4.57,4.65,4.72,4.79,4.86,4.95,5.03,5.12,5.2],[4.36,4.44,4.51,4.59,4.66,4.74,4.81,4.9,4.99,5.08,5.16],[4.1,4.14,4.19,4.23,4.27,4.33,4.38,4.49,4.59,4.67,4.73]],B3:[[4.13,4.18,4.24,4.29,4.36,4.42,4.49,4.55,4.62,4.69,4.75],[3.85,3.91,3.97,4.03,4.09,4.16,4.23,4.3,4.37,4.44,4.51],[3.82,3.88,3.94,4,4.07,4.14,4.21,4.28,4.36,4.43,4.5],[3.52,3.58,3.64,3.71,3.78,3.85,3.94,4,4.06,4.12,4.19]],B4:[[3.95,3.99,4.05,4.11,4.16,4.22,4.28,4.34,4.4,4.45,4.52],[3.73,3.79,3.85,3.92,3.97,4.04,4.1,4.17,4.25,4.32,4.39],[3.67,3.73,3.79,3.85,3.91,3.97,4.03,4.09,4.16,4.22,4.29],[3.32,3.36,3.41,3.45,3.49,3.53,3.57,3.61,3.65,3.69,3.73]]},Ge={B3:[[4.9,4.96,5.01,5.07,5.14,5.21,5.28,5.35,5.42,5.49,5.55],[4.22,4.28,4.34,4.39,4.46,4.53,4.6,4.67,4.74,4.81,4.88],[4.1,4.16,4.22,4.28,4.36,4.43,4.5,4.57,4.64,4.72,4.79],[3.52,3.58,3.64,3.71,3.78,3.85,3.94,4,4.06,4.12,4.19]],B4:[[3.96,4.01,4.06,4.1,4.16,4.22,4.28,4.34,4.4,4.46,4.53],[3.75,3.81,3.88,3.94,3.99,4.06,4.12,4.19,4.26,4.34,4.41],[3.69,3.76,3.8,3.86,3.92,3.98,4.04,4.1,4.16,4.22,4.29],[3.32,3.36,3.41,3.45,3.49,3.53,3.57,3.61,3.65,3.69,3.73]]},We=["1","1-1","2","2-1","3","3-1","4"],Je={A1:[[6.42,6.6,6.79,6.97,7.17,7.37,7.58,7.79],[6.11,6.28,6.46,6.63,6.82,7.01,7.21,7.4],[5.73,5.9,6.06,6.23,6.4,6.58,6.77,6.95],[5.43,5.6,5.75,5.92,6.08,6.25,6.42,6.6],[5.13,5.27,5.41,5.57,5.72,5.89,6.05,6.22],[4.86,5.01,5.15,5.29,5.43,5.59,5.74,5.91],[4.65,4.75,4.9,5.03,5.17,5.31,5.47,5.62]],A2:[[5.84,6.01,6.17,6.35,6.52,6.71,6.9,7.1],[5.52,5.7,5.86,6.03,6.19,6.37,6.55,6.73],[5.23,5.36,5.51,5.67,5.82,5.98,6.15,6.33],[5,5.14,5.28,5.43,5.58,5.74,5.89,6.06],[4.75,4.88,5.02,5.16,5.31,5.45,5.61,5.77],[4.54,4.68,4.81,4.95,5.09,5.23,5.38,5.53],[4.44,4.57,4.7,4.83,4.96,5.1,5.24,5.39]]},Xe={C1:[4.24,4.34,4.44,4.54,4.64,4.75,4.86,4.98,5.09,5.18,5.31],C2:[4.1,4.14,4.19,4.23,4.27,4.43,4.46,4.51,4.61,4.71,4.83],C3:[3.31,3.35,3.39,3.43,3.46,3.5,3.54,3.57,3.61,3.65,3.68],D:[2.95,2.98,3.01,3.04,3.08,3.12,3.16,3.19,3.22,3.25,3.29]},Ze=[2.81,2.84,2.86,2.9,2.93,2.97,3,3.06],O={director:{label:"Директор",group:"Администрация",kind:"admin",blk:"A1",steps:{grz:"2",rayon:"3",small:"3-1"}},deputy:{label:"Заместитель директора (по учебной, воспитательной работе)",group:"Администрация",kind:"admin",blk:"A1",steps:{grz:"2-1",rayon:"3-1",small:"4"}},zamahch:{label:"Заместитель директора по АХЧ",group:"Администрация",kind:"admin",blk:"A2",steps:{grz:"2",rayon:"3",small:"3"}},glavbuh:{label:"Главный бухгалтер",group:"Администрация",kind:"admin",blk:"A2",steps:{grz:"2",rayon:"3",small:"3"}},teacher:{label:"Учитель-предметник",group:"Педагоги",kind:"teacher",edu:["high","mid"]},nvp:{label:"Преподаватель-организатор НВП",group:"Педагоги",kind:"nvp",edu:["high","mid"]},psych:{label:"Педагог-психолог",group:"Педагоги",kind:"ped",edu:["B2"]},ulogo:{label:"Учитель-логопед, учитель-дефектолог",group:"Педагоги",kind:"ped",edu:["B2"]},socped:{label:"Социальный педагог",group:"Педагоги",kind:"ped",edu:["B3"]},pedorg:{label:"Педагог-организатор",group:"Педагоги",kind:"ped",edu:["B3","B4"]},vozh:{label:"Вожатый",group:"Педагоги",kind:"ped",edu:["B3","B4"]},pdo:{label:"Педагог дополнительного образования",group:"Педагоги",kind:"ped",edu:["B3","B4"]},metod:{label:"Методист",group:"Педагоги",kind:"ped",edu:["B3","B4"]},instrfk:{label:"Инструктор по физкультуре",group:"Педагоги",kind:"ped",edu:["B3","B4"]},laborant:{label:"Лаборант",group:"Педагоги",kind:"ped",edu:["B3","B4"]},zavbib:{label:"Заведующий библиотекой",group:"Служащие",kind:"emp",blk:"C1"},buh:{label:"Бухгалтер",group:"Служащие",kind:"emp",blk:"C23"},bib:{label:"Библиотекарь",group:"Служащие",kind:"emp",blk:"C23"},kadry:{label:"Инспектор по кадрам",group:"Служащие",kind:"emp",blk:"C23"},prog:{label:"Программист, системный администратор",group:"Служащие",kind:"emp",blk:"C23"},zavhoz:{label:"Заведующий хозяйством (завхоз)",group:"Служащие",kind:"emp",blk:"C3"},sekr:{label:"Секретарь, секретарь учебной части",group:"Служащие",kind:"emp",blk:"D"},delo:{label:"Делопроизводитель",group:"Служащие",kind:"emp",blk:"D"},komend:{label:"Комендант",group:"Служащие",kind:"emp",blk:"D"},ohran:{label:"Охранник",group:"Служащие",kind:"emp",blk:"D"},medsis:{label:"Медицинская сестра",group:"Служащие",kind:"med"},uborsh:{label:"Уборщик служебных помещений (техничка)",group:"Технический персонал",kind:"worker",razr:"1"},storozh:{label:"Сторож",group:"Технический персонал",kind:"worker",razr:"1"},dvornik:{label:"Дворник",group:"Технический персонал",kind:"worker",razr:"1"},garderob:{label:"Гардеробщик",group:"Технический персонал",kind:"worker",razr:"1"},korz:{label:"Рабочий по обслуживанию здания",group:"Технический персонал",kind:"worker",razr:"2"},elektrik:{label:"Электромонтёр",group:"Технический персонал",kind:"worker",razr:"3"},povar:{label:"Повар",group:"Технический персонал",kind:"worker",razr:"3"},voditel:{label:"Водитель",group:"Технический персонал",kind:"worker",razr:"4"}},ve={none:4,moderator:3,expert:2,researcher:1,master:1},$e={none:0,moderator:30,expert:35,researcher:40,master:50},be={none:"Педагог (без категории)",moderator:"Педагог-модератор",expert:"Педагог-эксперт",researcher:"Педагог-исследователь",master:"Педагог-мастер"},Ye={none:0,1:100,2:50,3:30},Qe={4:"без категории",3:"вторая",2:"первая",1:"высшая"},et={p14:{pct:40,fixed:!0,label:"1–4 классы"},p14lang:{pct:50,fixed:!0,label:"казахский/русский как второй, 1–4"},lang:{pct:50,fixed:!1,label:"языки и литература, 5–11"},math:{pct:40,fixed:!1,label:"математика, естественные, иностранный, черчение, 5–11"}};function z(e){if(e===void 0)return 0;const n=parseFloat(e.replace(/\s/g,"").replace(",","."));return isFinite(n)?n:0}function u(e){const n=e<0,r=Math.round(Math.abs(e)),s=r.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ");return(n&&r>0?"−":"")+s+" ₸"}function B(e){return Math.round(e)}function v(e){return String(e).replace(".",",")}function tt(e){const n=O[e.pos],r=z(e.stazh),s=he(r,Fe);if(n.kind==="teacher"||n.kind==="nvp"){const a=e.edu==="mid"?"B4":"B2",l=ve[e.cat];return{k:ke[a][l-1][s],zv:a+"-"+l,popr:2,band:t(Z[s],$[s]),src:t("ПП № 1193, прил. 2, блок В «Образование»; Реестр (приказ МОН № 123)","№ 1193 қаулы, 2-қосымша, В блогы «Білім беру»; Лауазымдар тізілімі (БҒМ № 123 бұйрығы)")}}if(n.kind==="ped"){const a=n.edu||["B3"],l=a.length===1?a[0]:e.edu==="mid"?"B4":"B3",i=ve[e.cat];return{k:ke[l][i-1][s],zv:l+"-"+i,popr:2,band:t(Z[s],$[s]),src:t("ПП № 1193, прил. 2, блок В «Образование»; Реестр (приказ МОН № 123)","№ 1193 қаулы, 2-қосымша, В блогы «Білім беру»; Лауазымдар тізілімі (БҒМ № 123 бұйрығы)")}}if(n.kind==="admin"){const a=he(r,Ve),l=(n.steps||{})[e.level]||"2",i=We.indexOf(l);return{k:Je[n.blk||"A1"][i][a],zv:(n.blk||"A1")+"-"+l,popr:2,band:t(Ue[a],st[a]),src:t("ПП № 1193, прил. 2, блок А; Реестр (приказ МОН № 123)","№ 1193 қаулы, 2-қосымша, А блогы; Лауазымдар тізілімі (БҒМ № 123 бұйрығы)")}}if(n.kind==="emp"){const a=n.blk==="C23"?e.edu==="mid"?"C3":"C2":n.blk||"D";return{k:Xe[a][s],zv:a,popr:2,band:t(Z[s],$[s]),src:t("ПП № 1193, прил. 2, блок "+(a==="D"?"D":"С")+"; Реестр (приказ МОН № 123)","№ 1193 қаулы, 2-қосымша, "+(a==="D"?"D":"С")+" блогы; Лауазымдар тізілімі (БҒМ № 123 бұйрығы)")}}if(n.kind==="med"){const a=e.edu==="mid"?"B4":"B3",l=Number(e.medCat);return{k:Ge[a][l-1][s],zv:a+"-"+l+t(" (здравоохранение)"," (денсаулық сақтау)"),popr:2.34,band:t(Z[s],$[s]),src:t("ПП № 1193, прил. 2, блок В «Здравоохранение»; Реестр (приказ МОН № 123)","№ 1193 қаулы, 2-қосымша, В блогы «Денсаулық сақтау»; Лауазымдар тізілімі (БҒМ № 123 бұйрығы)")}}const o=Math.min(8,Math.max(1,Math.round(z(e.razr))));return{k:Ze[o-1],zv:t(o+" разряд",o+"-разряд"),popr:2,band:"",src:t("ПП № 1193, прил. 3 (рабочие)","№ 1193 қаулы, 3-қосымша (жұмысшылар)")}}function ye(e){const r=O[e.pos].kind,s=tt(e),o=s.k,a=B(_*o*s.popr),l=[],i=(y,g,se,zt)=>{const je=B(se);je>0&&l.push({name:y,how:g,sum:je,basis:zt})},f=s.popr===2.34?t("×2,34 — медработники В3/В4, ПП № 1193, п. 3, пп. 2","×2,34 — В3/В4 медицина қызметкерлері, № 1193 қаулы, 3-тармақ, 2) тармақша"):r==="teacher"||r==="nvp"||r==="ped"?t("×2,0 — педагоги, ПП № 1193, п. 3, пп. 2","×2,0 — педагогтер, № 1193 қаулы, 3-тармақ, 2) тармақша"):t("×2,0 — с 01.01.2025, ПП № 1193, п. 3, пп. 2","×2,0 — 01.01.2025 бастап, № 1193 қаулы, 3-тармақ, 2) тармақша"),w=z(e.hours),k=z(e.stavka)||1;let x=0,L=0,M=k;r==="nvp"?(x=a,L=B(a/N*w),M=(N+w)/N,i(t("Должностной оклад преподавателя-организатора","Оқытушы-ұйымдастырушының лауазымдық айлықақысы"),"17 697 × "+v(o)+" × 2,0",x,t("Правила № 191, п. 13; ","№ 191 Қағидалар, 13-тармақ; ")+s.src+" ("+s.zv+")"),i(t("Оплата учебных часов НВТП","АӘТД оқу сағаттарының төлемі"),u(a)+" / 16 × "+v(w)+t(" ч"," сағ"),L,t("Правила № 191, п. 13: часы «на общих основаниях»","№ 191 Қағидалар, 13-тармақ: сағаттар «жалпы негізде» төленеді"))):r==="teacher"?(x=a*w/N,M=w/N,i(t("Должностной оклад по нагрузке","Жүктемеге қарай лауазымдық айлықақы"),u(a)+" × "+v(w)+t(" ч / 16"," сағ / 16"),x,t("Правила № 191, п. 13; ","№ 191 Қағидалар, 13-тармақ; ")+s.src+" ("+s.zv+")")):(x=a*k,i(t("Должностной оклад","Лауазымдық айлықақы")+(k!==1?" ("+v(k)+t(" ставки)"," мөлшерлеме)"):""),"17 697 × "+v(o)+" × "+v(s.popr)+(k!==1?" × "+v(k):""),x,s.src+" ("+s.zv+"); "+f));const S=x+L;if(r==="teacher"||r==="nvp"||r==="ped"){const y=$e[e.cat];i(t("За категорию «"+be[e.cat]+"»","«"+we[e.cat]+"» санаты үшін"),y+" % × "+u(S),S*y/100,t("ПП № 1193, прил. 4, стр. "+(r==="ped"&&e.pos!=="psych"?"8":"7")+": от ДО с учётом нагрузки","№ 1193 қаулы, 4-қосымша, "+(r==="ped"&&e.pos!=="psych"?"8":"7")+"-жол: жүктемені ескере отырып, ЛА-дан"))}if(r==="admin"){const y=Ye[e.adminCat]||0;i(t("За категорию руководителя ("+e.adminCat+"-я)","Басшының біліктілік санаты үшін ("+e.adminCat+"-санат)"),y+" % × "+u(S),S*y/100,t("ПП № 1193, прил. 4, стр. 9","№ 1193 қаулы, 4-қосымша, 9-жол"))}if(r==="teacher"||r==="nvp"){if(e.upd==="1"){const g=r==="nvp"?L:x;i(t("За обновлённое содержание образования","Жаңартылған білім беру мазмұны үшін"),"30 % × "+u(g)+(r==="nvp"?t(" (только часы)"," (тек сағаттар)"):""),g*.3,r==="nvp"?t("Правила № 191, п. 13","№ 191 Қағидалар, 13-тармақ"):t("ПП № 1193, прил. 4, п. 2, пп. 11","№ 1193 қаулы, 4-қосымша, 2-тармақ, 11) тармақша"))}const y=e.small==="1";if(e.classRuk!=="none"){const g=e.classRuk==="1-4"?50:60;i(t("Классное руководство","Сынып жетекшілігі"),g+" % × 17 697"+(y?t(" × 0,5 (меньше 15 учеников)"," × 0,5 (15 оқушыдан аз)"):""),_*g/100*(y?.5:1),t("ПП № 1193, прил. 4, п. 2, пп. 2; примечание 1","№ 1193 қаулы, 4-қосымша, 2-тармақ, 2) тармақша; 1-ескертпе"))}if(e.tetr!=="none"){const g=et[e.tetr],se=g.fixed?N:Math.min(z(e.tetrHours),N*3);i(t("Проверка тетрадей ("+g.label+")","Дәптер тексеру ("+lt[e.tetr]+")"),g.pct+" % × 17 697"+(g.fixed?"":" × "+v(se)+t(" ч / 16"," сағ / 16"))+(y?" × 0,5":""),_*g.pct/100*(g.fixed?1:se/N)*(y?.5:1),t("ПП № 1193, прил. 4, п. 2, пп. 3; Правила № 191, пп. 21, 37","№ 1193 қаулы, 4-қосымша, 2-тармақ, 3) тармақша; № 191 Қағидалар, 21, 37-тармақтар"))}if(e.cab!=="none"){const g=e.cab==="comb"?30:20;i(t("Заведование кабинетом","Кабинет меңгеру"),g+" % × 17 697",_*g/100,t("ПП № 1193, прил. 4, п. 1, пп. 2","№ 1193 қаулы, 4-қосымша, 1-тармақ, 2) тармақша"))}if(e.profile!=="none"){const g=e.profile==="gifted"?40:20;i(t("Профильные предметы","Бейіндік пәндер"),g+" % × 17 697 × "+v(M),_*g/100*M,t("ПП № 1193, прил. 4, п. 3","№ 1193 қаулы, 4-қосымша, 3-тармақ"))}if(e.english!=="none"){const g=e.english==="full"?200:100;i(t("Предмет на английском","Пәнді ағылшын тілінде оқыту"),g+" % × 17 697",_*g/100,t("Правила № 191, п. 38","№ 191 Қағидалар, 38-тармақ"))}e.mentor==="1"&&i(t("Наставничество","Тәлімгерлік"),"100 % × 17 697",_,t("ПП № 1193, прил. 4, стр. 11","№ 1193 қаулы, 4-қосымша, 11-жол")),e.mag==="1"&&i(t("Степень магистра (научно-педагогическая)","Магистр дәрежесі (ғылыми-педагогикалық бағыт)"),"10 × 4 325",10*X,t("ПП № 1193, прил. 4, стр. 10","№ 1193 қаулы, 4-қосымша, 10-жол"))}if((r==="teacher"||r==="ped")&&e.sport==="1"&&i(t("Внеурочные спортзанятия","Сабақтан тыс спорт сабақтары"),"100 % × 17 697",_,t("ПП № 1193, прил. 4, стр. 12","№ 1193 қаулы, 4-қосымша, 12-жол")),e.oop==="1")if(r==="teacher"||r==="nvp"){const y=z(e.oopHours);i(t("Работа с детьми с ООП","ЕБҚ бар балалармен жұмыс"),"40 % × 17 697 / 16 × "+v(y)+t(" ч"," сағ"),_*.4/N*y,t("ПП № 1193, прил. 4, п. 2, пп. 4; Правила № 191, п. 37","№ 1193 қаулы, 4-қосымша, 2-тармақ, 4) тармақша; № 191 Қағидалар, 37-тармақ"))}else i(t("Работа с детьми с ООП","ЕБҚ бар балалармен жұмыс"),"40 % × 17 697 × "+v(k),_*.4*k,t("ПП № 1193, прил. 4, п. 2, пп. 4","№ 1193 қаулы, 4-қосымша, 2-тармақ, 4) тармақша"));e.lib==="1"&&i(t("Работа с библиотечным фондом учебников","Оқулықтардың кітапханалық қорымен жұмыс"),"30 % × 17 697 × "+v(M),_*.3*M,t("ПП № 1193, прил. 4, п. 1, пп. 5","№ 1193 қаулы, 4-қосымша, 1-тармақ, 5) тармақша")),e.rural==="1"&&i(t("Работа в сельской местности","Ауылдық жерде жұмыс"),"25 % × "+u(S),S*.25,r==="teacher"||r==="nvp"||r==="ped"?t("Закон «О статусе педагога», ст. 12","«Педагог мәртебесі туралы» Заң, 12-бап"):t("Трудовой кодекс, ст. 139, п. 9","Еңбек кодексі, 139-бап, 9-тармақ")),(r==="teacher"||r==="nvp")&&e.deficit==="1"&&i(t("Спецпрограмма для регионов с дефицитом учителей","Мұғалімдер тапшылығы бар өңірлерге арналған арнайы бағдарлама"),"150 % × "+u(S),S*1.5,t("ПП № 1193, прил. 4, стр. 13","№ 1193 қаулы, 4-қосымша, 13-жол")),e.eco!=="none"&&i(t("Зона экологического бедствия","Экологиялық апат аймағы"),e.eco+" % × "+u(S),S*z(e.eco)/100,t("Закон № 1468-XII о Приаралье (по obr.mcfr.kz)","Арал өңірі туралы № 1468-XII Заң (obr.mcfr.kz бойынша)")),e.rad!=="none"&&i(t("Территория радиационного риска","Радиациялық қауіп аймағы"),v(z(e.rad))+" × 4 325",z(e.rad)*X,t("Закон № 1787-XII (по obr.mcfr.kz)","№ 1787-XII Заң (obr.mcfr.kz бойынша)")),e.do10==="1"&&i(t("Доплата 10 % от должностного оклада","Лауазымдық айлықақыдан 10 % қосымша ақы"),"10 % × "+u(x)+(r==="nvp"?t(" (оклад организатора, без часов)"," (ұйымдастырушының айлықақысы, сағатсыз)"):""),x*.1,t("как в расчётном листке («10 % от ДО штат»); основание уточните в бухгалтерии","жалақы парағындағыдай («ЛА-дан 10 %» жолы); негізін бухгалтериядан нақтылаңыз"));let E=l.reduce((y,g)=>y+g.sum,0);const te=r==="teacher"?oe*Math.min(1,w/N):r==="nvp"?oe:oe*k;E<te&&(i(t("Доплата до минимальной зарплаты","Ең төменгі жалақыға дейінгі қосымша ақы"),u(te)+" − "+u(E),te-E,t("Трудовой кодекс, ст. 103, п. 2; МЗП 85 000 ₸ — закон о бюджете на 2026–2028 гг.","Еңбек кодексі, 103-бап, 2-тармақ; ЕТЖ 85 000 ₸ — 2026–2028 жылдарға арналған бюджет туралы заң")),E=te);const Ie=e.pension==="1",ne=Ie?0:B(E*.1),re=Ie?0:B(E*.02),Le=e.ded==="1"?30*X:0,qe=Math.max(0,E-ne-re-Le),fe=B(qe*.1),ge=e.union==="1"?B(E*.01):0,yt=E-ne-re-fe-ge;return{k:o,zv:s.zv,band:s.band,stavka:a,DOall:S,lines:l,gross:E,extra:E-S,opv:ne,vosms:re,ded:Le,ipnBase:qe,ipn:fe,union:ge,held:ne+re+fe+ge,net:yt}}function ze(e,n){const r=e.pension==="1",s=r?0:B(n*.1),o=r?0:B(n*.02),a=e.ded==="1"?30*X:0,l=B(Math.max(0,n-s-o-a)*.1),i=e.union==="1"?B(n*.01):0;return n-s-o-l-i}const D={pos:"teacher",edu:"high",cat:"none",adminCat:"none",medCat:"4",level:"grz",razr:"1",stavka:"1",stazh:"0",hours:"16",upd:"1",classRuk:"none",small:"0",tetr:"none",tetrHours:"",cab:"none",lib:"0",oop:"0",oopHours:"",profile:"none",english:"none",mentor:"0",sport:"0",mag:"0",rural:"0",deficit:"0",eco:"none",rad:"none",pension:"0",ded:"1",union:"0",payslip:"",fio:"",do10:"0"},nt={mine:Object.assign({},D,{pos:"nvp",stazh:"23,5",hours:"6",pension:"1",do10:"1",union:"1",payslip:"262398",fio:"Оренбаев Н. А."}),teacher:D},wt=[Object.assign({},D,{pos:"director",stazh:"20",adminCat:"2",upd:"0"}),Object.assign({},D,{pos:"psych",stazh:"10",cat:"moderator",upd:"0"}),Object.assign({},D,{pos:"buh",edu:"mid",stazh:"5",upd:"0"}),Object.assign({},D,{pos:"uborsh",razr:"1",stavka:"1",upd:"0"})],rt=["Администрация","Педагоги","Служащие","Технический персонал"],$=["1 жылға дейін","1–2 жыл","2–3 жыл","3–5 жыл","5–7 жыл","7–10 жыл","10–13 жыл","13–16 жыл","16–20 жыл","20–25 жыл","25 жылдан астам"],st=["3 жылға дейін","3–6 жыл","6–9 жыл","9–12 жыл","12–16 жыл","16–20 жыл","20–25 жыл","25 жылдан астам"],ot={director:"Директор",deputy:"Директордың орынбасары (оқу, тәрбие жұмысы жөніндегі)",zamahch:"Директордың әкімшілік-шаруашылық жұмысы жөніндегі орынбасары",glavbuh:"Бас бухгалтер",teacher:"Пән мұғалімі",nvp:"АӘТД оқытушы-ұйымдастырушысы",psych:"Педагог-психолог",ulogo:"Логопед-мұғалім, дефектолог-мұғалім",socped:"Әлеуметтік педагог",pedorg:"Педагог-ұйымдастырушы",vozh:"Вожатый",pdo:"Қосымша білім беру педагогы",metod:"Әдіскер",instrfk:"Дене тәрбиесі жөніндегі нұсқаушы",laborant:"Лаборант",zavbib:"Кітапхана меңгерушісі",buh:"Бухгалтер",bib:"Кітапханашы",kadry:"Кадр жөніндегі инспектор",prog:"Бағдарламашы, жүйелік әкімші",zavhoz:"Шаруашылық меңгерушісі",sekr:"Хатшы, оқу бөлімінің хатшысы",delo:"Іс жүргізуші",komend:"Комендант",ohran:"Күзет қызметкері",medsis:"Мейірбике",uborsh:"Қызметтік үй-жайларды жинаушы",storozh:"Күзетші",dvornik:"Аула сыпырушы",garderob:"Гардеробшы",korz:"Ғимаратқа қызмет көрсету жөніндегі жұмысшы",elektrik:"Электр монтері",povar:"Аспаз",voditel:"Жүргізуші"},at={Администрация:"Әкімшілік",Педагоги:"Педагогтер",Служащие:"Қызметшілер","Технический персонал":"Техникалық персонал"},we={none:"Педагог (санатсыз)",moderator:"Педагог-модератор",expert:"Педагог-сарапшы",researcher:"Педагог-зерттеуші",master:"Педагог-шебер"},it={4:"санатсыз",3:"екінші",2:"бірінші",1:"жоғары"},lt={p14:"1–4-сыныптар",p14lang:"екінші тіл ретінде қазақ/орыс тілі, 1–4",lang:"тілдер мен әдебиет, 5–11",math:"математика, жаратылыстану, шет тілі, сызу, 5–11"};var Ce="trf_s2",P="trf_a2",xe="trf_d2";function R(e,n){try{if(n===void 0)return localStorage.getItem(e);n===null?localStorage.removeItem(e):localStorage.setItem(e,n)}catch(r){return null}}function b(e){return String(e).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}function c(e){return document.getElementById(e)}function ct(e){return e.map(function(n){return typeof n=="string"?[n,n]:n})}function Ae(e){return t(O[e].label,ot[e])}var d=Object.assign({},D,{stazh:""});try{var Y=JSON.parse(R(Ce)||"null");Y&&Y.pos&&O[Y.pos]&&(d=Object.assign({},D,Y))}catch(e){}function ae(){var e=O[d.pos],n=e.kind;return{p:e,k:n,isPed:n==="teacher"||n==="nvp"||n==="ped",isTeach:n==="teacher"||n==="nvp",tetrFlex:d.tetr==="lang"||d.tetr==="math",eduChoice:n==="teacher"||n==="nvp"||n==="med"||n==="ped"&&(e.edu||[]).length>1||n==="emp"&&e.blk==="C23"}}var K=["none",["Нет","Жоқ"]],U=[{st:1,k:"pos",t:"sel",l:["Должность","Лауазым"],req:1,h:["Если вашей должности нет в списке, выберите самую близкую.","Тізімде лауазымыңыз болмаса, ең жақынын таңдаңыз."]},{st:1,k:"edu",t:"sel",l:["Образование","Білімі"],req:1,o:[["high",["Высшее","Жоғары"]],["mid",["Колледж (среднее специальное)","Колледж (орта арнаулы білім)"]]],sh:function(e){return e.eduChoice}},{st:2,k:"stazh",t:"num",l:["Стаж по специальности, лет","Мамандығы бойынша жұмыс өтілі, жыл"],req:1,h:["Можно с дробью, например 23,5","Бөлшекпен жазуға болады, мысалы 23,5"],ph:["например, 12","мысалы, 12"],sh:function(e){return e.k!=="worker"}},{st:2,k:"razr",t:"sel",l:["Разряд","Разряд"],req:1,h:["Указан в приказе о приёме на работу.","Жұмысқа қабылдау бұйрығында көрсетілген."],o:["1","2","3","4","5","6","7","8"].map(function(e){return[e,[e+" разряд",e+"-разряд"]]}),sh:function(e){return e.k==="worker"}},{st:2,k:"cat",t:"sel",l:["Квалификационная категория","Біліктілік санаты"],req:1,o:["none","moderator","expert","researcher","master"].map(function(e){return[e,[be[e],we[e]]]}),sh:function(e){return e.isPed}},{st:2,k:"adminCat",t:"sel",l:["Категория руководителя","Басшының біліктілік санаты"],o:[K,["3",["Третья (+30 %)","3-санат (+30 %)"]],["2",["Вторая (+50 %)","2-санат (+50 %)"]],["1",["Первая (+100 %)","1-санат (+100 %)"]]],sh:function(e){return e.k==="admin"}},{st:2,k:"level",t:"sel",l:["Где находится школа","Мектеп қай жерде орналасқан"],req:1,o:[["grz",["Города Алматы, Астаны, Шымкента или области","Алматы, Астана, Шымкент қалалары немесе облыс"]],["rayon",["Районная, города областного значения","Аудандық, облыстық маңызы бар қала"]],["small",["Малокомплектная (районная)","Шағын жинақты (аудандық)"]]],sh:function(e){return e.k==="admin"}},{st:2,k:"medCat",t:"sel",l:["Медицинская категория","Медициналық санат"],req:1,o:["4","3","2","1"].map(function(e){return[e,[Qe[e],it[e]]]}),sh:function(e){return e.k==="med"}},{st:2,k:"_nvp",t:"note",l:["В стаж педагога НВП засчитывается служба на офицерских, сержантских и старшинских должностях (Правила № 302, п. 4). Учёба курсантом в военном училище не засчитывается, хотя входит в выслугу для пенсии. При переходе за 25 лет коэффициент В2-4 растёт с 4,67 до 4,73.","АӘТД педагогінің педагогикалық өтіліне офицерлік, сержанттық және старшиналық лауазымдардағы қызмет есептеледі (№ 302 Қағидалар, 4-тармақ). Әскери училищеде курсант болып оқу есептелмейді, бірақ зейнетақы үшін еңбек сіңірген жылдарға кіреді. 25 жылдан асқанда В2-4 коэффициенті 4,67-ден 4,73-ке өседі."],sh:function(e){return e.k==="nvp"}},{st:3,k:"hours",t:"num",req:1,l:function(e){return e.k==="nvp"?t("Уроков НВТП в неделю (кроме ставки)","Аптасына АӘТД сабақтары (мөлшерлемеден тыс)"):t("Уроков в неделю","Аптасына сабақ саны")},h:function(e){return e.k==="nvp"?t("Ставка организатора считается полностью. Здесь — только уроки. Если уроков нет, укажите 0.","Ұйымдастырушының мөлшерлемесі толық есептеледі. Мұнда тек сабақтар. Сабақ болмаса, 0 деп көрсетіңіз."):t("Норма — 16 уроков на ставку.","Норма — бір мөлшерлемеге 16 сабақ.")},sh:function(e){return e.isTeach}},{st:3,k:"stavka",t:"sel",l:["Ставка","Мөлшерлеме"],req:1,o:["0.25","0.5","0.75","1","1.25","1.5"].map(function(e){return[e,[v(Number(e))+" ставки",v(Number(e))+" мөлшерлеме"]]}),sh:function(e){return!e.isTeach}},{st:3,k:"rural",t:"sel",l:["Местность","Елді мекен"],req:1,o:[["0",["Город","Қала"]],["1",["Село (+25 %)","Ауыл (+25 %)"]]]},{st:3,k:"upd",t:"tog",l:["Веду уроки по обновлённому содержанию","Жаңартылған білім беру мазмұны бойынша сабақ беремін"],h:["+30 % к оплате уроков","Сабақ төлеміне +30 %"],sh:function(e){return e.isTeach}},{st:4,g:["Доплаты учителя","Мұғалімнің қосымша ақылары"],k:"classRuk",t:"sel",l:["Классное руководство","Сынып жетекшілігі"],o:[K,["1-4",["1–4 класс","1–4-сынып"]],["5-11",["5–11 класс","5–11-сынып"]]],sh:function(e){return e.isTeach}},{st:4,k:"tetr",t:"sel",l:["Проверка тетрадей","Дәптер тексеру"],o:[K,["p14",["Учитель 1–4 классов","1–4-сынып мұғалімі"]],["p14lang",["Казахский/русский как второй язык, 1–4","Екінші тіл ретінде қазақ/орыс тілі, 1–4"]],["lang",["Языки и литература, 5–11","Тілдер мен әдебиет, 5–11"]],["math",["Математика, физика, химия, биология, иностранный, черчение, 5–11","Математика, физика, химия, биология, шет тілі, сызу, 5–11"]]],sh:function(e){return e.isTeach}},{st:4,k:"tetrHours",t:"num",req:1,l:["Сколько часов этих предметов в неделю","Осы пәндер бойынша аптасына неше сағат"],ph:["например, 12","мысалы, 12"],sh:function(e){return e.isTeach&&e.tetrFlex}},{st:4,k:"cab",t:"sel",l:["Заведование кабинетом","Кабинет меңгеру"],o:[K,["basic",["Учебный кабинет, лаборатория","Оқу кабинеті, зертхана"]],["comb",["Комбинированная мастерская","Аралас шеберхана"]]],sh:function(e){return e.isTeach}},{st:4,k:"profile",t:"sel",l:["Профильные предметы","Бейіндік пәндер"],o:[K,["gym",["Профильный предмет в гимназии, лицее","Гимназиядағы, лицейдегі бейіндік пән"]],["gifted",["Спецшкола для одарённых","Дарынды балаларға арналған мамандандырылған мектеп"]]],sh:function(e){return e.isTeach}},{st:4,k:"english",t:"sel",l:["Предмет на английском","Пәнді ағылшын тілінде оқыту"],o:[K,["part",["Частично на английском","Ішінара ағылшын тілінде"]],["full",["Полностью на английском","Толық ағылшын тілінде"]]],sh:function(e){return e.isTeach}},{st:4,k:"small",t:"tog",l:["В классе меньше 15 учеников","Сыныпта 15 оқушыдан аз"],sh:function(e){return e.isTeach}},{st:4,k:"mentor",t:"tog",l:["Наставник молодого педагога","Жас педагогтің тәлімгері"],sh:function(e){return e.isTeach}},{st:4,k:"sport",t:"tog",l:["Веду внеурочные спортзанятия (физрук)","Сабақтан тыс спорт сабақтарын жүргіземін (дене шынықтыру мұғалімі)"],sh:function(e){return e.isTeach}},{st:4,k:"mag",t:"tog",l:["Магистр научно-педагогического направления","Ғылыми-педагогикалық бағыт бойынша магистр"],sh:function(e){return e.isTeach}},{st:4,k:"deficit",t:"tog",l:["Работаю по программе для регионов с дефицитом учителей","Мұғалімдер тапшылығы бар өңірлерге арналған бағдарлама бойынша жұмыс істеймін"],sh:function(e){return e.isTeach}},{st:4,g:["Другие доплаты","Басқа қосымша ақылар"],k:"do10",t:"tog",l:["Доплата 10 % от должностного оклада","Лауазымдық айлықақыдан 10 % қосымша ақы"],h:["Включите, если она есть в расчётном листке («10 % от ДО»).","Жалақы парағында болса, қосыңыз («ЛА-дан 10 %»)."]},{st:4,k:"oop",t:"tog",l:["Работаю с детьми с ООП","Ерекше білім беру қажеттіліктері (ЕБҚ) бар балалармен жұмыс істеймін"]},{st:4,k:"oopHours",t:"num",req:1,l:["Часов в неделю в классах с детьми с ООП","ЕБҚ бар балалар оқитын сыныптарда аптасына неше сағат"],ph:["например, 4","мысалы, 4"],sh:function(e){return d.oop==="1"&&e.isTeach}},{st:4,k:"lib",t:"tog",l:["Работаю с библиотечным фондом учебников","Оқулықтардың кітапханалық қорымен жұмыс істеймін"]},{st:4,k:"eco",t:"sel",l:["Зона экологического бедствия","Экологиялық апат аймағы"],o:[K,["20",["Предкризисное состояние (+20 %)","Дағдарыс алдындағы жағдай (+20 %)"]],["30",["Экологический кризис (+30 %)","Экологиялық дағдарыс (+30 %)"]],["50",["Экологическая катастрофа (+50 %)","Экологиялық апат (+50 %)"]]]},{st:4,k:"rad",t:"sel",l:["Зона радиационного риска","Радиациялық қауіп аймағы"],o:[K,["2",["Чрезвычайного риска (2 МРП)","Төтенше қауіп (2 АЕК)"]],["1.75",["Максимального риска (1,75 МРП)","Ең жоғары қауіп (1,75 АЕК)"]],["1.5",["Повышенного риска (1,5 МРП)","Жоғарылатылған қауіп (1,5 АЕК)"]],["1.25",["Минимального риска (1,25 МРП)","Ең төмен қауіп (1,25 АЕК)"]],["1",["Льготный статус (1 МРП)","Жеңілдікті мәртебе (1 АЕК)"]]]},{st:4,g:["Удержания","Ұстаулар"],k:"pension",t:"tog",l:["Получаю пенсию за выслугу лет (военная)","Еңбек сіңірген жылдары үшін (әскери) зейнетақы аламын"],h:["Тогда ОПВ и ВОСМС не удерживаются.","Онда МЗЖ мен МӘМС жарналары ұсталмайды."]},{st:4,k:"union",t:"tog",l:["Член профсоюза","Кәсіподақ мүшесімін"],h:["Взнос 1 % от начисленного.","Жарна — есептелген соманың 1 %-ы."]},{st:4,k:"ded",t:"tog",l:["Писал(а) заявление на вычет 30 МРП","30 АЕК шегерімі туралы өтініш жазғанмын"],h:["Уменьшает ИПН. Обычно пишут при приёме на работу.","ЖТС-ні азайтады. Әдетте жұмысқа қабылдау кезінде жазылады."]},{st:5,k:"payslip",t:"num",l:["Сумма «Начислено» из расчётного листка, ₸","Жалақы парағындағы «Есептелді» сомасы, ₸"],h:["Необязательно. Сравним её с расчётом и покажем, если вам недоначислили.","Міндетті емес. Оны есеппен салыстырамыз және кем есептелсе, көрсетеміз."],ph:["например, 262398","мысалы, 262398"]}],Se={1:[["Должность","Лауазым"],["Выберите, кем вы работаете в школе.","Мектепте кім болып жұмыс істейтініңізді таңдаңыз."]],2:[["Стаж и категория","Өтіл және санат"],["От них зависит коэффициент по ПП № 1193.","Коэффициент № 1193 қаулы бойынша осыларға байланысты."]],3:[["Нагрузка","Жүктеме"],["Сколько вы работаете.","Қанша жұмыс істейтініңіз."]],4:[["Доплаты и удержания","Қосымша ақылар және ұстаулар"],["Отметьте то, что у вас есть. Если не уверены — оставьте как есть.","Өзіңізде бар нәрсені белгілеңіз. Сенімсіз болсаңыз, өзгертпей қалдырыңыз."]],5:[["Проверка расчётного листка","Жалақы парағын тексеру"],["Необязательный шаг.","Міндетті емес қадам."]]};function ie(e,n){return typeof e=="function"?e(n):e==null?e:T(e)}function Te(){for(var e=ae(),n='<p class="legend"><span class="req">*</span> '+t("— обязательно","— міндетті өріс")+"</p>",r=1;r<=5;r++)n+='<section class="step"><div class="sh"><span class="sn">'+r+"</span><div><h2>"+T(Se[r][0])+(r===5?' <span class="opt">'+t("необязательно","міндетті емес")+"</span>":"")+"</h2><p>"+T(Se[r][1])+'</p></div></div><div class="fs">',U.forEach(function(s,o){s.st===r&&(s.g&&(n+='<div class="grp" data-g="'+o+'">'+T(s.g)+"</div>"),n+='<div class="fld f-'+s.t+'" id="w_'+s.k+'">',s.t==="note"?n+='<p class="note">'+b(T(s.l))+"</p>":s.t==="tog"?n+='<label class="tg"><input type="checkbox" id="i_'+s.k+'" data-k="'+s.k+'"><span class="sw"></span><span class="tl">'+b(T(s.l))+(s.h?"<small>"+b(T(s.h))+"</small>":"")+"</span></label>":(n+='<label class="lb" for="i_'+s.k+'"><span id="l_'+s.k+'"></span>'+(s.req?' <span class="req">*</span>':"")+"</label>",s.t==="sel"?(n+='<div class="sel"><select id="i_'+s.k+'" data-k="'+s.k+'">',s.k==="pos"?rt.forEach(function(a){n+='<optgroup label="'+b(t(a,at[a]))+'">',Object.keys(O).forEach(function(l){O[l].group===a&&(n+='<option value="'+l+'">'+b(Ae(l))+"</option>")}),n+="</optgroup>"}):ct(s.o).forEach(function(a){n+='<option value="'+b(a[0])+'">'+b(T(a[1]))+"</option>"}),n+="</select></div>"):n+='<input type="text" inputmode="decimal" autocomplete="off" id="i_'+s.k+'" data-k="'+s.k+'" placeholder="'+b(s.ph?T(s.ph):"")+'">',n+='<p class="hint" id="h_'+s.k+'"></p><p class="err" id="e_'+s.k+'" role="alert"></p>'),n+="</div>")}),n+="</div></section>";c("f").innerHTML=n,Q()}function Q(){U.forEach(function(e){var n=c("i_"+e.k);n&&(e.t==="tog"?n.checked=d[e.k]==="1":n.value=d[e.k]==null?"":d[e.k])})}function G(e){return/^\s*\d+([.,]\d+)?\s*$/.test(e||"")}function _e(e){var n={};if(e.k!=="worker"){var r=d.stazh;String(r).trim()?G(r)?z(r)>60&&(n.stazh=t("Проверьте стаж: больше 60 лет","Өтілді тексеріңіз: 60 жылдан көп")):n.stazh=t("Введите число, например 23,5","Санмен жазыңыз, мысалы 23,5"):n.stazh=t("Укажите стаж, например 5 или 23,5","Өтілді көрсетіңіз, мысалы 5 немесе 23,5")}if(e.isTeach){var s=d.hours;String(s).trim()?G(s)?e.k==="teacher"&&z(s)<=0?n.hours=t("Уроков должно быть больше 0","Сабақ саны 0-ден көп болуы керек"):z(s)>40&&(n.hours=t("Проверьте: больше 40 уроков в неделю","Тексеріңіз: аптасына 40 сабақтан көп")):n.hours=t("Введите число","Санмен жазыңыз"):n.hours=e.k==="nvp"?t("Укажите число уроков НВТП (если нет — 0)","АӘТД сабақтарының санын көрсетіңіз (болмаса — 0)"):t("Укажите, сколько уроков в неделю","Аптасына неше сабақ екенін көрсетіңіз")}return e.isTeach&&e.tetrFlex&&(!G(d.tetrHours)||z(d.tetrHours)<=0)&&(n.tetrHours=t("Укажите число часов, например 12","Сағат санын көрсетіңіз, мысалы 12")),e.isTeach&&d.oop==="1"&&(!G(d.oopHours)||z(d.oopHours)<=0)&&(n.oopHours=t("Укажите число часов, например 4","Сағат санын көрсетіңіз, мысалы 4")),String(d.payslip||"").trim()&&!G(String(d.payslip).replace(/\s/g,""))&&(n.payslip=t("Введите сумму цифрами, например 262398","Соманы цифрлармен жазыңыз, мысалы 262398")),n}var j={},m="idle",W=null,F=!1,p=null;function C(){var e=ae(),n=_e(e);U.forEach(function(a,l){var i=c("w_"+a.k);if(i){var f=a.sh?!!a.sh(e):!0;i.style.display=f?"":"none";var w=c("l_"+a.k);w&&(w.textContent=ie(a.l,e));var k=c("h_"+a.k);if(k){var x=ie(a.h,e)||"";k.textContent=x,k.style.display=x?"":"none"}var L=c("e_"+a.k);if(L){var M=f&&j[a.k]&&n[a.k]?n[a.k]:"";L.textContent=M,L.style.display=M?"":"none",i.className=i.className.replace(/ bad/g,"")+(M?" bad":"")}}});for(var r=document.querySelectorAll(".grp"),s=0;s<r.length;s++){var o=r[s].nextElementSibling;r[s].style.display=o&&o.style.display==="none"?"none":""}ut(e,n),R(Ce,JSON.stringify(d))}function I(e,n,r,s){return'<div class="rw'+(s?" "+s:"")+'"><div class="rt">'+b(e)+(n?"<small>"+b(n)+"</small>":"")+'</div><div class="rm">'+b(r)+"</div></div>"}function le(){return!!p&&typeof p.limit=="number"&&typeof p.left=="number"}function ce(e){p={limit:typeof e.limit=="number"?e.limit:null,left:typeof e.left=="number"?e.left:null,until:typeof e.until=="string"?e.until:""}}function Be(){if(!p)return"";var e=[];return p.until&&e.push(t("Доступ до "+p.until,"Қолжетімді: "+p.until+" дейін")),le()&&e.push(t("Осталось расчётов: "+p.left+" из "+p.limit,"Қалған есептеулер: "+p.left+" / "+p.limit)),e.join(" · ")}function J(){return'<button type="button" class="btn calc" data-act="calc"'+(F?" disabled":"")+">"+(F?t("Считаем…","Есептеп жатырмыз…"):t("Рассчитать","Есептеу"))+"</button>"}function Ee(e,n){return Object.keys(n).filter(function(r){var s=U.filter(function(o){return o.k===r})[0];return!s.sh||s.sh(e)})}function ut(e,n){var r=Ee(e,n),s="",o=Be();c("cnt").textContent=o,c("cnt").style.display=o?"":"none",p?p.until?(c("ml").textContent=t("Доступ до","Қолжетімді"),c("mbn").textContent=t(p.until,p.until+" дейін")):le()?(c("ml").textContent=t("Осталось расчётов","Қалған есептеулер"),c("mbn").textContent=t(p.left+" из "+p.limit,p.left+" / "+p.limit)):(c("ml").textContent="",c("mbn").textContent=""):(c("ml").textContent="",c("mbn").textContent="");var a='<div class="rc-h">'+t("Ваша зарплата за месяц","Айлық жалақыңыз")+"</div>";if(m==="miss"&&!r.length&&(m="idle"),F)s=a+'<div class="empty"><b>'+t("Считаем…","Есептеп жатырмыз…")+"</b><p>"+t("Проверяем доступ на сервере.","Серверде қолжетімділікті тексеріп жатырмыз.")+"</p></div>"+J();else if(m==="miss")s=a+'<div class="empty"><b>'+t("Заполните обязательные поля","Міндетті өрістерді толтырыңыз")+"</b><p>"+t("Поля, отмеченные ","")+'<span class="req">*</span>'+t(":"," белгіленген өрістер:")+"</p><ul>"+r.map(function(l){var i=U.filter(function(f){return f.k===l})[0];return'<li><a href="#w_'+l+'" data-go="'+l+'">'+b(ie(i.l,e))+"</a></li>"}).join("")+"</ul></div>"+J();else if(m==="err")s=a+'<div class="chk bad">'+b(W?W():"")+"</div>"+J();else if(m==="stale")s=a+'<div class="empty"><b>'+t("Данные изменены","Деректер өзгерді")+"</b><p>"+t("Нажмите «Рассчитать», чтобы увидеть новый результат.","Жаңа нәтижені көру үшін «Есептеу» түймесін басыңыз.")+"</p></div>"+J();else if(m==="shown"){dt(e,n);return}else s=a+'<div class="empty"><b>'+t("Заполните форму и нажмите «Рассчитать»","Форманы толтырып, «Есептеу» түймесін басыңыз")+"</b><p>"+t("Для расчёта нужен интернет.","Есептеу үшін интернет қажет.")+"</p></div>"+J();o&&m!=="shown"&&(s+='<p class="cn">'+b(o)+"</p>"),c("res").innerHTML=s}function dt(e,n){var r=ye(d),s=d.pension==="1",o="";o+='<div class="rc-h">'+t("Ваша зарплата за месяц","Айлық жалақыңыз")+'</div><div class="rc-sub">'+b(Ae(d.pos)+(r.zv?", "+r.zv:"")+(r.band?t(", стаж ",", өтілі ")+r.band:""))+"</div>",o+='<div class="net"><span>'+t("На руки","Қолға тиетіні")+"</span><b>"+u(r.net)+"</b></div>",o+='<div class="two"><div><span>'+t("Начислено","Есептелгені")+"</span><b>"+u(r.gross)+"</b></div><div><span>"+t("Удержано","Ұсталғаны")+"</span><b>"+u(r.held)+"</b></div></div>",o+='<p class="cn">'+b(Be())+"</p>",le()&&p.left===0&&(o+='<div class="chk warn">'+t("Это был последний расчёт по вашему коду. ","Бұл кодыңыз бойынша соңғы есептеу болды. ")+'<a href="#" data-act="newcode">'+t("Купить новый код или ввести другой","Жаңа код сатып алыңыз немесе басқа код енгізіңіз")+"</a></div>");var a=z(String(d.payslip||"").replace(/\s/g,""));if(a>0&&!n.payslip){var l=a-r.gross;Math.abs(l)<1?o+='<div class="chk ok">'+t("✓ Совпадает с расчётом.","✓ Есеппен сәйкес келеді.")+"</div>":l<0?o+='<div class="chk bad">'+t("Вам недоначислено "+u(-l)+" в месяц (по расчёту "+u(r.gross)+", в листке "+u(a)+"). На руки это примерно "+u(r.net-ze(d,a))+" в месяц. Сравните строки листка с расчётом ниже и попросите в бухгалтерии письменную расшифровку.","Сізге айына "+u(-l)+" кем есептелген (есеп бойынша "+u(r.gross)+", парақта "+u(a)+"). Қолға тиетіні бойынша бұл айына шамамен "+u(r.net-ze(d,a))+". Парақтағы жолдарды төмендегі есеппен салыстырып, бухгалтериядан жазбаша түсініктеме сұраңыз.")+"</div>":o+='<div class="chk warn">'+t("В листке больше на "+u(l)+". Сравните строки листка с расчётом ниже. Если причина непонятна, попросите в бухгалтерии письменную расшифровку.","Парақта "+u(l)+" артық. Парақтағы жолдарды төмендегі есеппен салыстырыңыз. Себебі түсініксіз болса, бухгалтериядан жазбаша түсініктеме сұраңыз.")+"</div>"}if(e.isPed&&d.cat==="none"){var i=ye(Object.assign({},d,{cat:"moderator"}));o+='<div class="mod"><div><b>'+t("Если присвоят «педагог-модератор»","«Педагог-модератор» санаты берілсе")+"</b><small>"+t("Коэффициент ","Коэффициент ")+v(r.k)+" → "+v(i.k)+t(", начислено ",", есептелгені ")+u(i.gross)+'</small></div><div class="mv">'+u(i.net)+"<small>"+t("+"+u(i.net-r.net)+" на руки","+"+u(i.net-r.net)+" қолға тиеді")+"</small></div></div>"}o+='<details class="det" open><summary>'+t("Расчёт по шагам","Қадамдық есеп")+'</summary><div class="rows">',r.lines.forEach(function(f){o+=I(f.name,f.how+" · "+f.basis,u(f.sum))}),o+=I(t("Начислено","Есептелгені"),"",u(r.gross),"tot"),o+=I(t("ОПВ, 10 %","МЗЖ, 10 %"),s?t("не удерживается: пенсия за выслугу лет, Социальный кодекс, ст. 248, п. 3","ұсталмайды: еңбек сіңірген жылдары үшін зейнетақы, Әлеуметтік кодекс, 248-бап, 3-тармақ"):t("Социальный кодекс РК","ҚР Әлеуметтік кодексі"),"−"+u(r.opv)),o+=I(t("ВОСМС, 2 %","МӘМС жарналары, 2 %"),s?t("не удерживается у получателей пенсии за выслугу лет","еңбек сіңірген жылдары үшін зейнетақы алушылардан ұсталмайды"):t("Закон об ОСМС, ст. 28","МӘМС туралы Заң, 28-бап"),"−"+u(r.vosms)),o+=I(t("ИПН, 10 %","ЖТС, 10 %"),t("("+u(r.gross)+" − ОПВ − ВОСМС − вычет "+u(r.ded)+") × 10 % · НК РК, ст. 403","("+u(r.gross)+" − МЗЖ − МӘМС − "+u(r.ded)+" шегерім) × 10 % · ҚР Салық кодексі, 403-бап"),"−"+u(r.ipn)),r.union>0&&(o+=I(t("Профсоюзные взносы, 1 %","Кәсіподақ жарналары, 1 %"),t("1 % × "+u(r.gross)+" (начислено)","1 % × "+u(r.gross)+" (есептелген)"),"−"+u(r.union))),o+=I(t("Удержано всего","Барлығы ұсталды"),"","−"+u(r.held),"tot"),o+=I(t("На руки","Қолға тиетіні"),"",u(r.net),"tot big"),o+="</div></details>",e.k==="nvp"&&(o+='<p class="rn">'+t("НВП по п. 13 Правил № 191: полный оклад организатора плюс уроки НВТП по часовой ставке (оклад за ставку / 16 × часы). 30 % за обновлённое содержание — только на часы уроков, доплата за категорию — на оклад вместе с часами.","АӘТД бойынша № 191 Қағидалардың 13-тармағы: ұйымдастырушының толық лауазымдық айлықақысы мен сағаттық мөлшерлеме бойынша АӘТД сабақтары (бір мөлшерлемеге арналған айлықақы / 16 × сағат). Жаңартылған мазмұн үшін 30 % — тек сабақ сағаттарына, санат үшін қосымша ақы — сағаттарымен бірге айлықақыға есептеледі.")+"</p>"),a>0&&(o+='<p class="rn">'+t("Если в листке внизу указан «долг за организацией», это деньги, которые вам ещё не перечислили: их выплатят позже, обычно в следующем месяце. Поэтому сумма, пришедшая в банк, может быть меньше строки «К выплате».","Егер парақтың төменгі жағында «ұйымның берешегі» көрсетілсе, бұл сізге әлі аударылмаған ақша: оны кейін, әдетте келесі айда төлейді. Сондықтан банкке түскен сома «Төлеуге» жолынан аз болуы мүмкін.")+"</p>"),c("res").innerHTML=o;try{window.TRF_ST&&TRF_ST.onResult({d:Object.assign({},d),r:r,lang:q,until:p&&p.until||"",pos:Ae(d.pos),kind:e.k,isPed:!!e.isPed,net:function(g){return ze(d,g)}})}catch(x){window.console&&console.warn&&console.warn(x)}}function pt(){(m==="shown"||m==="err"||m==="miss")&&(m=m==="miss"?"miss":"stale")}function Ne(e){var n=e.target,r=n.getAttribute&&n.getAttribute("data-k");if(r){var s=n.type==="checkbox"?n.checked?"1":"0":n.value;if(r==="pos"){var o=O[s];d=Object.assign({},d,{pos:s,razr:o.razr||d.razr,edu:o.edu&&o.edu.length===1?"high":d.edu}),Q()}else d[r]=s;(e.type==="change"||n.type==="checkbox"||n.tagName==="SELECT")&&(j[r]=!0),pt(),C()}}var ft={empty:["Введите код доступа.","Қолжетімділік кодын енгізіңіз."],device:["Не удалось определить устройство. Обновите страницу.","Құрылғыны анықтау мүмкін болмады. Бетті жаңартыңыз."],notfound:["Код не найден. Проверьте, правильно ли он введён.","Код табылмады. Дұрыс енгізілгенін тексеріңіз."],blocked:["Код заблокирован. Напишите в WhatsApp.","Код бұғатталған. WhatsApp-қа жазыңыз."],other:["Код уже активирован на другом устройстве.","Код басқа құрылғыда бұрын іске қосылған."],expired:["Срок действия кода истёк — продлите доступ: 990 ₸ на 7 дней или 1 990 ₸ на 1 год.","Кодтың жарамдылық мерзімі өтті — қолжетімділікті ұзартыңыз: 7 күнге 990 ₸ немесе 1 жылға 1 990 ₸."],exhausted:["Расчёты по этому коду закончились.","Осы код бойынша есептеулер аяқталды."]};function ue(e,n){var r=e&&e.reason&&ft[e.reason];return r?T(r):e&&e.msg||(n?T(n):"")}function gt(){if(!F){if(m==="shown"){var e=c("res");e&&e.scrollIntoView&&e.scrollIntoView({block:"start"});return}var n=ae(),r=_e(n),s=Ee(n,r);if(s.length){s.forEach(function(i){j[i]=!0}),m="miss",C();var o=c("w_"+s[0]);o&&o.scrollIntoView&&o.scrollIntoView({block:"center"});return}var a=function(){return t("Нужен интернет для расчёта. Проверьте соединение и нажмите «Рассчитать» ещё раз.","Есептеу үшін интернет қажет. Байланысты тексеріп, «Есептеу» түймесін қайта басыңыз.")},l=Me();if(!l){A({kind:"",reason:"empty"});return}if(typeof navigator<"u"&&navigator.onLine===!1){m="err",W=a,C();return}F=!0,C(),de({code:l.c,device:l.d,action:"calc"},function(i){if(F=!1,!i){m="err",W=a,C();return}if(i.ok){ce(i),m="shown",C();var f=c("res");f&&f.scrollIntoView&&f.scrollIntoView({block:"start"});return}if(i.reason==="exhausted"){p=null,A({kind:"exhausted",reason:i.reason,msg:i.msg});return}if(i.reason==="expired"){R(P,null),p=null,m="idle",A({kind:"expired",reason:i.reason,msg:i.msg});return}if(i.reason==="blocked"||i.reason==="other"||i.reason==="notfound"){R(P,null),p=null,m="idle",A({kind:"",reason:i.reason,msg:i.msg});return}m="err",W=function(){return ue(i,["Не удалось выполнить расчёт.","Есептеуді орындау мүмкін болмады."])},C()})}}function mt(){Te();var e=c("f");e.addEventListener("input",Ne,!1),e.addEventListener("change",Ne,!1),e.addEventListener("focusout",function(s){var o=s.target.getAttribute&&s.target.getAttribute("data-k");o&&(j[o]=!0,C())},!1),document.addEventListener("click",function(s){for(var o=s.target;o&&o!==document&&!(o.getAttribute&&(o.getAttribute("data-go")||o.getAttribute("data-act")));)o=o.parentNode;if(!(!o||o===document)){var a=o.getAttribute("data-go"),l=o.getAttribute("data-act");if(a){s.preventDefault(),j[a]=!0,C();var i=c("w_"+a);i&&i.scrollIntoView&&i.scrollIntoView({block:"center"});var f=c("i_"+a);f&&setTimeout(function(){f.focus()},300)}l==="calc"&&(s.preventDefault(),gt()),l==="newcode"&&(s.preventDefault(),A({kind:"exhausted"})),l==="ex"&&(d=Object.assign({},nt.mine),delete d.fio,j={},m="idle",Q(),C()),l==="clr"&&(d=Object.assign({},D,{stazh:""}),j={},m="idle",Q(),C(),window.scrollTo(0,0))}},!1);var n=c("mbar");function r(){var s=c("res").getBoundingClientRect();n.className="mbar"+(s.top<window.innerHeight-60?" off":"")}window.addEventListener("scroll",r,!1),window.addEventListener("resize",r,!1),C(),r()}function ee(){var e=R(xe);if(!e){var n="abcdefghijkmnpqrstuvwxyz23456789",r="",s=null;try{s=new Uint8Array(24),(window.crypto||window.msCrypto).getRandomValues(s)}catch(a){s=null}for(var o=0;o<24;o++)r+=n.charAt((s?s[o]:Math.floor(Math.random()*256))%32);e="d"+r,R(xe,e)}return e}function ht(e){for(var n={А:"A",В:"B",Е:"E",К:"K",М:"M",Н:"H",О:"O",Р:"P",С:"C",Т:"T",Х:"X",У:"Y"},r=String(e||"").toUpperCase(),s="",o=0;o<r.length;o++){var a=n[r.charAt(o)]||r.charAt(o);/[A-Z0-9]/.test(a)&&(s+=a)}return s}function Re(){var e=window.TRF_API_URL||"";return/^https?:\/\//.test(e)?e:""}function de(e,n){var r=Re();if(!r){n(null);return}var s="_t"+new Date().getTime()+Math.floor(Math.random()*1e6),o=document.createElement("script"),a=!1,l=setTimeout(function(){i(null)},15e3);function i(k){if(!a){a=!0,clearTimeout(l);try{delete window[s]}catch(x){window[s]=void 0}o.parentNode&&o.parentNode.removeChild(o),n(k)}}window[s]=function(k){i(k)},o.onerror=function(){i(null)};var f=[];for(var w in e)f.push(encodeURIComponent(w)+"="+encodeURIComponent(e[w]));o.src=r+(r.indexOf("?")<0?"?":"&")+f.join("&")+"&callback="+s+"&_="+new Date().getTime(),document.getElementsByTagName("head")[0].appendChild(o)}function Me(){try{var e=JSON.parse(R(P)||"null");return e&&e.c&&e.d===ee()?e:null}catch(n){return null}}var pe=!1;function De(){c("gate").style.display="none",c("app").style.display="",pe?C():(pe=!0,mt())}var h={kind:"",msgF:null,cls:"",btn:"go",dis:!1};function kt(e){return function(){if(!e)return"";var n=e.kind==="exhausted"&&e.reason==="exhausted"||e.kind==="expired"&&e.reason==="expired";return n?"":ue(e)}}function V(){var e=h.kind==="exhausted",n=h.kind==="expired";c("gtitle").textContent=n?t("Срок доступа закончился","Қолжетімділік мерзімі аяқталды"):e?t("Расчёты по этому коду закончились","Осы код бойынша есептеулер аяқталды"):t("Введите код доступа","Қолжетімділік кодын енгізіңіз"),c("gsub").textContent=e||n?t("Чтобы продолжить, продлите доступ или введите другой код.","Жалғастыру үшін қолжетімділікті ұзартыңыз немесе басқа код енгізіңіз."):t("Код приходит в WhatsApp после оплаты. Доступ на 7 дней или на 1 год, код работает на одном устройстве.","Код төлемнен кейін WhatsApp арқылы келеді. Қолжетімділік 7 күнге немесе 1 жылға беріледі, код бір құрылғыда ғана жұмыс істейді."),c("glab").textContent=e||n?t("Новый код доступа","Жаңа қолжетімділік коды"):t("Код доступа","Қолжетімділік коды"),c("buy").textContent=TRF_PL.buy(!!(e||n),q),c("gbtn").textContent=h.btn==="busy"?t("Проверяем…","Тексеріп жатырмыз…"):t("Войти","Кіру"),c("gbtn").disabled=h.dis;var r=h.msgF?h.msgF():"",s=c("gmsg");s.textContent=r,s.className="gmsg "+(h.cls||""),s.style.display=r?"":"none"}function H(e,n){h.msgF=e,h.cls=n||"",V()}function A(e){e=e||{},c("app").style.display="none",c("gate").style.display="",h.kind=e.kind||"",h.btn="go",h.dis=!1,c("gcode").value="",h.msgF=e.reason||e.msg?kt(e):null,h.cls="bad",V()}function Oe(){var e=ht(c("gcode").value);if(e.length<6){H(function(){return t("Введите код полностью, например TRF-AB12-CD34","Кодты толық енгізіңіз, мысалы TRF-AB12-CD34")},"bad");return}if(!Re()){H(function(){return t("Сервер кодов ещё не подключён.","Кодтар сервері әлі қосылмаған.")},"bad");return}if(typeof navigator<"u"&&navigator.onLine===!1){H(function(){return t("Нужен интернет. Подключитесь к сети и попробуйте ещё раз.","Интернет қажет. Желіге қосылып, қайталап көріңіз.")},"bad");return}h.btn="busy",h.dis=!0,H(null,""),de({code:e,device:ee(),action:"check"},function(n){if(h.btn="go",h.dis=!1,!n){H(function(){return t("Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.","Сервермен байланыс жоқ. Интернетті тексеріп, қайталап көріңіз.")},"bad");return}n.ok?(R(P,JSON.stringify({c:e,d:ee()})),ce(n),m="idle",De(),V()):n.reason==="exhausted"||n.reason==="expired"?A({kind:n.reason,reason:n.reason,msg:n.msg}):H(function(){return ue(n,["Код не подошёл.","Код сәйкес келмеді."])},"bad")})}function Ke(){var e=document.documentElement;e.lang=q==="kk"?"kk":"ru",document.title=t("Тарификатор педагога — расчёт зарплаты","Педагог тарификаторы — жалақыны есептеу");var n=document.querySelector('meta[name="description"]');n&&n.setAttribute("content",t("Расчёт зарплаты работника школы Казахстана по ПП РК № 1193 и Правилам № 191: оклад, доплаты, налоги и сумма на руки.","Қазақстан мектебі қызметкерінің жалақысын ҚР Үкіметінің № 1193 қаулысы және № 191 Қағидалар бойынша есептеу: лауазымдық айлықақы, қосымша ақылар, салықтар және қолға тиетін сома."));function r(f,w){var k=c(f);k&&(k.textContent=w)}r("gnc",t("Нет кода? Выберите тариф:","Кодыңыз жоқ па? Тарифті таңдаңыз:")),r("gnote",TRF_PL.note(q)),TRF_PL.render(q),r("gwa",t("Написать в WhatsApp","WhatsApp-қа жазу")),r("brand",t("Тарификатор педагога","Педагог тарификаторы")),r("ah1",t("Рассчитайте свою зарплату","Жалақыңызды есептеңіз")),r("ap1",t("Заполните шаги ниже и нажмите «Рассчитать». Для расчёта нужен интернет. Нормы на декабрь 2026 года уже заложены.","Төмендегі қадамдарды толтырып, «Есептеу» түймесін басыңыз. Есептеу үшін интернет қажет. 2026 жылғы желтоқсанға арналған нормалар енгізілген.")),r("bex",t("Пример: НВП","Мысал: АӘТД")),r("bclr",t("Очистить","Тазалау")),r("f1",t("Вопросы:","Сұрақтар:")),r("f2",t("Не является официальным государственным сервисом. Расчёт справочный: окончательные начисления определяет работодатель. Введённые данные хранятся только в вашем браузере.","Ресми мемлекеттік сервис емес. Есеп анықтамалық сипатта: түпкілікті есептеулерді жұмыс беруші айқындайды. Енгізілген деректер тек браузеріңізде сақталады.")),r("f3",t("Источники","Дереккөздер")),r("mbb",t("Рассчитать","Есептеу"));var s=t(["ПП РК от 31.12.2015 № 1193 (ред. на 30.06.2026): БДО, поправочные коэффициенты, прил. 2–4","Реестр должностей в сфере образования, приказ МОН № 123 (ред. № 215 от 16.09.2025)","Правила исчисления зарплаты педагогов, приказ МОН № 191 (ред. № 588)","Правила исчисления стажа № 302","Закон о республиканском бюджете на 2026–2028 гг.: МЗП 85 000 ₸, МРП 4 325 ₸","Трудовой кодекс РК, Налоговый кодекс РК 2026 (ст. 403), Социальный кодекс (ст. 248)"],["ҚР Үкіметінің 31.12.2015 № 1193 қаулысы (30.06.2026 жағдай бойынша): БЛА, түзету коэффициенттері, 2–4-қосымшалар","Білім беру саласындағы лауазымдар тізілімі, БҒМ № 123 бұйрығы (16.09.2025 № 215 бұйрығымен өзгертілген)","Педагогтердің жалақысын есептеу қағидалары, БҒМ № 191 бұйрығы (№ 588 өзгерістерімен)","Өтілді есептеу қағидалары № 302","2026–2028 жылдарға арналған республикалық бюджет туралы заң: ЕТЖ 85 000 ₸, АЕК 4 325 ₸","ҚР Еңбек кодексі, ҚР Салық кодексі 2026 (403-бап), Әлеуметтік кодекс (248-бап)"]);c("fsrc").innerHTML=s.map(function(f){return"<li>"+b(f)+"</li>"}).join("");var o=c("njs");o&&(o.textContent=t("Для работы тарификатора включите JavaScript.","Тарификаторды пайдалану үшін JavaScript қосыңыз."));for(var a=document.querySelectorAll(".lsw button"),l=0;l<a.length;l++){var i=a[l].getAttribute("data-lang")===q;a[l].className=i?"on":"",a[l].setAttribute("aria-pressed",i?"true":"false")}}function vt(e){q=e==="kk"?"kk":"ru",me(q),Ke(),V(),pe&&(Te(),C())}function bt(){ee(),Ke(),document.addEventListener("click",function(n){for(var r=n.target;r&&r!==document&&!(r.getAttribute&&r.getAttribute("data-lang"));)r=r.parentNode;r&&r!==document&&(n.preventDefault(),vt(r.getAttribute("data-lang")))},!1),c("gbtn").addEventListener("click",Oe,!1),c("gcode").addEventListener("keydown",function(n){n.keyCode===13&&(n.preventDefault(),Oe())},!1);var e=Me();if(!e){A({});return}A({}),h.dis=!0,H(function(){return t("Проверяем доступ…","Қолжетімділікті тексеріп жатырмыз…")},"info"),de({code:e.c,device:e.d,action:"check"},function(n){if(!n){A({msg:"x"}),h.msgF=function(){return t("Нужен интернет. Подключитесь к сети и введите код ещё раз.","Интернет қажет. Желіге қосылып, кодты қайта енгізіңіз.")},V(),c("gcode").value=e.c;return}n.ok?(ce(n),De(),h.dis=!1,h.msgF=null,V()):n.reason==="exhausted"?(p=null,A({kind:"exhausted",reason:n.reason,msg:n.msg})):n.reason==="expired"?(R(P,null),p=null,A({kind:"expired",reason:n.reason,msg:n.msg})):(R(P,null),A({kind:"",reason:n.reason,msg:n.msg}))})}bt()})();
+</script>
+<script>
+/* ===== Заявление о перерасчёте (рус/каз) ===== */
+var TRF_ST=(function(){
+ var KEY="trf_st1",cur=null,lang="ru",open=false,opener=null,built=false,lastText="";
+ var MRU=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+ var MRUG=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+ var MKK=["қаңтар","ақпан","наурыз","сәуір","мамыр","маусым","шілде","тамыз","қыркүйек","қазан","қараша","желтоқсан"];
+ var BDO=17697;
+ function T(r,k){return lang==="kk"?k:r}
+ function $(id){return document.getElementById(id)}
+ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+ function fmt(n){var neg=n<0,r=Math.round(Math.abs(n));return(neg&&r>0?"−":"")+String(r).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" ₸"}
+ function num(s){var v=parseFloat(String(s||"").replace(/[\s\u00a0₸]/g,"").replace(",","."));return isFinite(v)?v:0}
+ function k2(v){return String(v).replace(".",",")}
+ function load(){var o={};try{o=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){o={}}return o}
+ function save(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+ var st=load();
+ (function(){var now=new Date(),m=now.getMonth()-1,y=now.getFullYear();if(m<0){m=11;y--}
+  if(!(st.m>=0&&st.m<=11))st.m=m;if(!(st.y>=2020&&st.y<=2100))st.y=y;if(!(st.n>=1&&st.n<=12))st.n=1})();
+ function start(){var m=st.m-(st.n-1),y=st.y;while(m<0){m+=12;y--}return{m:m,y:y}}
+ function perRu(){var s=start();if(st.n<=1)return"за "+MRU[st.m]+" "+st.y+" года";return"за период с "+MRUG[s.m]+" "+s.y+" года по "+MRU[st.m]+" "+st.y+" года"}
+ function perKk(){var s=start();if(st.n<=1)return st.y+" жылғы "+MKK[st.m]+" айындағы";return s.y+" жылғы "+MKK[s.m]+" – "+st.y+" жылғы "+MKK[st.m]+" аралығындағы"}
+ function calc(){if(!cur)return null;var r=cur.r,A=num(st.actual),G=r.gross,U=Math.round(G-A),n=st.n||1;
+  return{G:G,A:A,U:U,n:n,tot:U*n,netU:A>0?Math.round(r.net-cur.net(A)):0,ok:A>0&&U>=1}}
+ function blank(v,ph){v=String(v||"").trim();return v?v:ph}
+ function build(){var c=calc();if(!c||!c.ok)return"";var r=cur.r,d=cur.d,L=[],kk=lang==="kk",ped=!!cur.isPed;
+  var org=blank(st.org,kk?"«__________» КММ":"КГУ «__________»"),dir=blank(st.dir,"__________"),fio=blank(st.fio,"__________"),pos=blank(posVal(),"__________");
+  var lines=r.lines.map(function(x,i){return(i+1)+") "+x.name+": "+x.how+" = "+fmt(x.sum)+" ("+x.basis+");"});
+  if(lines.length)lines[lines.length-1]=lines[lines.length-1].replace(/;$/,".");
+  if(!kk){
+   L.push("Директору "+org);L.push(dir);L.push("от "+fio);L.push("");
+   L.push("ЗАЯВЛЕНИЕ");L.push("о перерасчёте и выплате заработной платы");L.push("");
+   L.push("Я работаю в должности «"+pos+"». "+(c.n>1?"По расчётным листкам "+perRu()+" мне ежемесячно начислялось ":"По расчётному листку "+perRu()+" мне начислено ")+fmt(c.A)+".");
+   L.push("");
+   L.push("По моему расчёту, выполненному в соответствии с постановлением Правительства Республики Казахстан от 31 декабря 2015 года № 1193 «О системе оплаты труда гражданских служащих, работников организаций, содержащихся за счет средств государственного бюджета, работников казенных предприятий»"+(ped?", Правилами исчисления заработной платы педагогов (приказ Министра образования и науки Республики Казахстан от 11 мая 2020 года № 191) и Законом Республики Казахстан «О статусе педагога»":"")+", мне ежемесячно должно начисляться "+fmt(c.G)+".");
+   L.push("");L.push("Расчёт:");
+   L.push("— базовый должностной оклад (БДО) — "+fmt(BDO)+";");
+   L.push("— квалификационная группа "+(r.zv||"—")+(r.band?", стаж работы по специальности "+r.band+" (Правила исчисления стажа работы по специальности № 302)":"")+", коэффициент "+k2(r.k)+";");
+   L.push("— должностной оклад за ставку — "+fmt(r.stavka)+";");
+   L.push("— начисления:");L.push.apply(L,lines);
+   L.push("Итого должно быть начислено: "+fmt(c.G)+".");
+   L.push("Фактически начислено: "+fmt(c.A)+".");
+   L.push("Недоначислено: "+fmt(c.U)+" в месяц"+(c.n>1?", за "+c.n+" мес. — "+fmt(c.tot):"")+".");
+   L.push("");
+   L.push("Согласно подпункту 5) пункта 1 статьи 22 Трудового кодекса Республики Казахстан работник имеет право на своевременную и в полном объёме выплату заработной платы, а в силу подпункта 5) пункта 2 статьи 23 Кодекса работодатель обязан своевременно и в полном размере выплачивать работнику заработную плату. Пунктом 2 статьи 113 Кодекса установлена обязанность работодателя ежемесячно извещать работника о составных частях заработной платы, размерах и основаниях удержаний.");
+   L.push("");L.push("На основании изложенного ПРОШУ:");
+   L.push("1. Провести проверку и перерасчёт моей заработной платы "+perRu()+".");
+   L.push("2. Начислить и выплатить недоначисленную сумму "+(c.n>1?"— "+fmt(c.U)+" в месяц, всего "+fmt(c.tot)+", ":"в размере "+fmt(c.U)+" ")+"не позднее ближайшей выплаты заработной платы.");
+   L.push("3. Дать мне письменный ответ с расшифровкой расчёта: оклад, коэффициент, нагрузка, каждая доплата и её основание.");
+   L.push("");
+   L.push("Напоминаю, что согласно пункту 3 статьи 113 Трудового кодекса Республики Казахстан при невыплате заработной платы в полном объёме работодатель выплачивает задолженность и пеню за период задержки. В случае отказа оставляю за собой право обратиться в согласительную комиссию (статья 159 Трудового кодекса Республики Казахстан), местный орган по инспекции труда или суд.");
+   L.push("");L.push("Приложение: расчёт заработной платы; копия расчётного листка "+perRu()+".");L.push("");
+   L.push("Дата: «___» ____________ 20___ г.");L.push("Подпись: ____________ / "+fio);
+  }else{
+   L.push("Кімге: "+org+" директоры "+dir);L.push("Кімнен: "+fio);L.push("");
+   L.push("ӨТІНІШ");L.push("жалақыны қайта есептеу және төлеу туралы");L.push("");
+   L.push("Мен «"+pos+"» лауазымында жұмыс істеймін. "+perKk()+(c.n>1?" есеп айырысу парақтары бойынша маған ай сайын ":" есеп айырысу парағы бойынша маған ")+fmt(c.A)+" есептелді.");
+   L.push("");
+   L.push("Қазақстан Республикасы Үкіметінің 2015 жылғы 31 желтоқсандағы № 1193 «Азаматтық қызметшілерге, мемлекеттік бюджет қаражаты есебінен ұсталатын ұйымдардың қызметкерлеріне, қазыналық кәсіпорындардың қызметкерлеріне еңбекақы төлеу жүйесі туралы» қаулысына"+(ped?", Педагогтердің жалақысын есептеу қағидаларына (Қазақстан Республикасы Білім және ғылым министрінің 2020 жылғы 11 мамырдағы № 191 бұйрығы) және «Педагог мәртебесі туралы» Қазақстан Республикасының Заңына":"")+" сәйкес жасалған есебім бойынша маған ай сайын "+fmt(c.G)+" есептелуге тиіс.");
+   L.push("");L.push("Есеп:");
+   L.push("— базалық лауазымдық айлықақы (БЛА) — "+fmt(BDO)+";");
+   L.push("— біліктілік тобы "+(r.zv||"—")+(r.band?", мамандығы бойынша жұмыс өтілі "+r.band+" (№ 302 мамандығы бойынша жұмыс өтілін есептеу қағидалары)":"")+", коэффициент "+k2(r.k)+";");
+   L.push("— бір мөлшерлемеге арналған лауазымдық айлықақы — "+fmt(r.stavka)+";");
+   L.push("— есептелімдер:");L.push.apply(L,lines);
+   L.push("Барлығы есептелуге тиіс: "+fmt(c.G)+".");
+   L.push("Іс жүзінде есептелгені: "+fmt(c.A)+".");
+   L.push("Кем есептелгені: айына "+fmt(c.U)+(c.n>1?", "+c.n+" айға — "+fmt(c.tot):"")+".");
+   L.push("");
+   L.push("Қазақстан Республикасы Еңбек кодексінің 22-бабы 1-тармағының 5) тармақшасына сәйкес жұмыскердің жалақыны уақтылы және толық көлемде алуға құқығы бар, ал Кодекстің 23-бабы 2-тармағының 5) тармақшасына сәйкес жұмыс беруші жұмыскерге жалақыны уақтылы және толық мөлшерде төлеуге міндетті. Кодекстің 113-бабының 2-тармағында жұмыс берушінің жұмыскерге жалақының құрамдас бөліктері, ұстап қалулардың мөлшерлері мен негіздері туралы ай сайын хабарлау міндеті белгіленген.");
+   L.push("");L.push("Жоғарыда баяндалғанның негізінде СҰРАЙМЫН:");
+   L.push("1. "+perKk()+" жалақыма тексеру жүргізіп, оны қайта есептеуді.");
+   L.push("2. Кем есептелген "+(c.n>1?"соманы — айына "+fmt(c.U)+", барлығы "+fmt(c.tot)+" — ":fmt(c.U)+" соманы ")+"жалақының ең жақын төлемінен кешіктірмей есептеп, төлеуді.");
+   L.push("3. Маған есептің жазбаша түсіндірмесімен (лауазымдық айлықақы, коэффициент, жүктеме, әрбір қосымша ақы және оның негізі) жазбаша жауап беруді.");
+   L.push("");
+   L.push("Еңбек кодексінің 113-бабының 3-тармағына сәйкес жалақы толық көлемде төленбеген жағдайда жұмыс беруші берешекті және төлем кідіртілген кезең үшін өсімпұл төлейтінін ескертемін. Бас тартылған жағдайда келісу комиссиясына (Қазақстан Республикасы Еңбек кодексінің 159-бабы), еңбек инспекциясы жөніндегі жергілікті органға немесе сотқа жүгіну құқығын өзіме қалдырамын.");
+   L.push("");L.push("Қосымша: жалақы есебі; "+perKk()+" есеп айырысу парағының көшірмесі.");L.push("");
+   L.push("Күні: «___» ____________ 20___ ж.");L.push("Қолы: ____________ / "+fio);
+  }
+  return L.join("\n")}
+ function posVal(){return st.posEd&&st.pos?st.pos:(cur?cur.pos:"")}
+ var CSS='.stc{margin-top:14px;border-radius:16px;padding:14px 16px;background:#fff8e6;border:1.5px solid #ffd58a}.stc b{display:block;font-size:16px}.stc p{font-size:14.5px;color:#5b4a1e;margin-top:4px}.stc .btn{margin-top:10px;min-height:50px;font-size:17px;background:#241a7a;background:linear-gradient(135deg,#2a2398,#6a3bf0);box-shadow:0 8px 20px rgba(53,43,181,.28)}'+
+ '.st-ov{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:100;background:rgba(10,10,40,.55);display:-webkit-flex;display:flex;-webkit-align-items:flex-end;align-items:flex-end;-webkit-justify-content:center;justify-content:center}.st-ov[hidden]{display:none}'+
+ '.st-box{background:#fff;width:100%;max-width:860px;max-height:100%;height:100%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;overflow:hidden}'+
+ '@media(min-width:700px){.st-ov{-webkit-align-items:center;align-items:center;padding:24px}.st-box{height:auto;max-height:calc(100vh - 48px);border-radius:20px}}'+
+ '.st-hd{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:8px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));border-bottom:1px solid #eceef6;background:#14123f;color:#fff}.st-hd b{-webkit-flex:1;flex:1;font-size:17px;min-width:0}'+
+ '.st-hd .lsw{-webkit-flex:none;flex:none}.st-x{-webkit-flex:none;flex:none;width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:24px;line-height:1;cursor:pointer;-webkit-appearance:none;appearance:none}'+
+ '.st-bd{-webkit-flex:1;flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 16px;overscroll-behavior:contain}'+
+ '.st-g{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}@media(min-width:700px){.st-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.st-g .st-w{grid-column:1/-1}}'+
+ '.st-f label{display:block;font-weight:650;font-size:14.5px;margin-bottom:4px}.st-f input,.st-f select{width:100%;font:inherit;font-size:16px;min-height:48px;padding:10px 12px;border:1.5px solid #d6d9ea;border-radius:12px;background:#fff;color:#161a33;-webkit-appearance:none;appearance:none}.st-f input:focus,.st-f select:focus{outline:none;border-color:#6a3bf0}.st-f small{display:block;font-size:12.5px;color:#6b7090;margin-top:3px}'+
+ '.st-row{display:-webkit-flex;display:flex;gap:8px}.st-row>*{-webkit-flex:1;flex:1;min-width:0}'+
+ '.st-sum{margin-top:14px;border-radius:14px;background:#f4f5fb;padding:12px 14px;font-size:15px}.st-sum div{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;gap:10px;padding:3px 0}.st-sum b{white-space:nowrap}.st-sum .bad{color:#b4261b}.st-sum .okk{color:#0b6b41}'+
+ '.st-msg{margin-top:12px;border-radius:12px;padding:12px 14px;font-size:14.5px;background:#e3f8ee;color:#0b6b41}.st-msg.info{background:#eef0ff;color:#3d3a7a}'+
+ '.st-doc{margin-top:14px;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;font-family:"Times New Roman",Times,serif;font-size:15.5px;line-height:1.45;background:#fff;border:1px solid #e1e3ee;border-radius:12px;padding:16px;color:#111}'+
+ '.st-ft{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:8px;padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:1px solid #eceef6;background:#fff}.st-ft button{-webkit-flex:1 1 30%;flex:1 1 30%;min-width:0;min-height:48px;border:0;border-radius:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;background:#eef0ff;color:#241a7a;-webkit-appearance:none;appearance:none;padding:6px 8px}.st-ft button.pri{background:#352bb5;color:#fff}.st-ft button:disabled{opacity:.45}'+
+ '.st-ok{font-size:13.5px;color:#0b6b41;text-align:center;width:100%;min-height:18px}'+
+ '#stPrint{display:none}@media print{html.st-printing body>*{display:none!important}html.st-printing #stPrint{display:block!important;white-space:pre-wrap;font-family:"Times New Roman",serif;font-size:13pt;line-height:1.4;color:#000;padding:0;margin:0}}'+
+ 'html.st-lock,html.st-lock body{overflow:hidden}';
+ function ensure(){if(built)return;built=true;
+  var s=document.createElement("style");s.textContent=CSS;document.head.appendChild(s);
+  var ov=document.createElement("div");ov.id="stOv";ov.className="st-ov";ov.hidden=true;ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-labelledby","stTt");
+  ov.innerHTML='<div class="st-box"><div class="st-hd"><b id="stTt"></b><div class="lsw" role="group" aria-label="Тіл / Язык"><button type="button" data-lang="ru">Рус</button><button type="button" data-lang="kk">Қаз</button></div><button type="button" class="st-x" data-st="close">×</button></div>'+
+   '<div class="st-bd" id="stBd"><div class="st-g">'+
+   '<div class="st-f st-w"><label for="st_org" id="stl_org"></label><input id="st_org" data-sf="org" type="text" autocomplete="organization"></div>'+
+   '<div class="st-f"><label for="st_dir" id="stl_dir"></label><input id="st_dir" data-sf="dir" type="text" autocomplete="off"><small id="sth_dir"></small></div>'+
+   '<div class="st-f"><label for="st_fio" id="stl_fio"></label><input id="st_fio" data-sf="fio" type="text" autocomplete="name"><small id="sth_fio"></small></div>'+
+   '<div class="st-f st-w"><label for="st_pos" id="stl_pos"></label><input id="st_pos" data-sf="pos" type="text" autocomplete="off"></div>'+
+   '<div class="st-f"><label for="st_m" id="stl_m"></label><div class="st-row"><select id="st_m" data-sf="m"></select><select id="st_y" data-sf="y"></select></div></div>'+
+   '<div class="st-f"><label for="st_n" id="stl_n"></label><select id="st_n" data-sf="n"></select><small id="sth_n"></small></div>'+
+   '<div class="st-f st-w"><label for="st_a" id="stl_a"></label><input id="st_a" data-sf="actual" type="text" inputmode="numeric" autocomplete="off" placeholder="262398"><small id="sth_a"></small></div>'+
+   '</div><div id="stSum" class="st-sum"></div><div id="stMsg" class="st-msg" style="display:none"></div><div id="stDoc" class="st-doc" style="display:none"></div></div>'+
+   '<div class="st-ft"><button type="button" class="pri" data-st="copy" id="stb_copy"></button><button type="button" data-st="print" id="stb_print"></button><button type="button" data-st="doc" id="stb_doc"></button><div class="st-ok" id="stOk" aria-live="polite"></div></div></div>';
+  document.body.appendChild(ov);
+  var pr=document.createElement("div");pr.id="stPrint";document.body.appendChild(pr);
+  ov.addEventListener("input",onField,false);ov.addEventListener("change",onField,false);
+  ov.addEventListener("click",function(e){if(e.target===ov)close()},false);
+  document.addEventListener("keydown",function(e){if(open&&(e.key==="Escape"||e.keyCode===27))close()},false);
+  window.addEventListener("afterprint",function(){document.documentElement.className=document.documentElement.className.replace(/\s*st-printing/g,"")},false)}
+ function onField(e){var f=e.target.getAttribute&&e.target.getAttribute("data-sf");if(!f)return;var v=e.target.value;
+  if(f==="m"||f==="y"||f==="n")st[f]=parseInt(v,10);else st[f]=v;
+  if(f==="pos")st.posEd=true;if(f==="actual")st.aEd=true;save(st);renderBody()}
+ function opts(sel,arr,val){var h="";for(var i=0;i<arr.length;i++)h+='<option value="'+arr[i][0]+'"'+(String(arr[i][0])===String(val)?" selected":"")+">"+esc(arr[i][1])+"</option>";if(sel.innerHTML!==h)sel.innerHTML=h}
+ function setTxt(id,s){var e=$(id);if(e&&e.textContent!==s)e.textContent=s}
+ function setVal(id,v){var e=$(id);if(e&&document.activeElement!==e&&e.value!==String(v==null?"":v))e.value=v==null?"":v}
+ function renderLabels(){
+  setTxt("stTt",T("Заявление о перерасчёте","Қайта есептеу туралы өтініш"));
+  var x=document.querySelector("#stOv .st-x");x.setAttribute("aria-label",T("Закрыть","Жабу"));
+  setTxt("stl_org",T("Организация образования","Білім беру ұйымы"));$("st_org").placeholder=T("КГУ «Школа-гимназия № 13»","«№ 13 мектеп-гимназия» КММ");
+  setTxt("stl_dir",T("Директор (кому)","Директор (кімге)"));setTxt("sth_dir",T("Как в заявлении: Иванову И. И.","Мысалы: Иванов И. И."));$("st_dir").placeholder=T("Иванову И. И.","Иванов И. И.");
+  setTxt("stl_fio",T("Ваше ФИО (от кого)","Сіздің аты-жөніңіз (кімнен)"));setTxt("sth_fio",T("Как в заявлении: Петровой А. Б.","Мысалы: Петрова А. Б."));$("st_fio").placeholder=T("Петровой А. Б.","Петрова А. Б.");
+  setTxt("stl_pos",T("Должность","Лауазымы"));
+  setTxt("stl_m",T("Месяц расчётного листка","Есеп айырысу парағының айы"));
+  setTxt("stl_n",T("Сколько месяцев недоплачивали","Неше ай кем төленді"));setTxt("sth_n",T("Считаем одинаковую недоплату за каждый месяц, последний — выбранный выше.","Әр айға бірдей кем төлем есептеледі, соңғысы — жоғарыда таңдалған ай."));
+  setTxt("stl_a",T("Начислено фактически по расчётному листку, ₸","Есеп айырысу парағы бойынша іс жүзінде есептелгені, ₸"));setTxt("sth_a",T("Строка «Начислено» / «Итого начислено» — до удержаний.","«Есептелді» / «Барлығы есептелді» жолы — ұсталымдарға дейін."));
+  setTxt("stb_copy",T("Скопировать","Көшіру"));setTxt("stb_print",T("Печать / PDF","Басып шығару / PDF"));setTxt("stb_doc",T("Скачать Word","Word жүктеу"));
+  opts($("st_m"),(lang==="kk"?MKK:MRU).map(function(n,i){return[i,n]}),st.m);
+  var yy=new Date().getFullYear(),ys=[];for(var y=yy-2;y<=yy;y++)ys.push([y,String(y)]);if(st.y<yy-2||st.y>yy)ys.unshift([st.y,String(st.y)]);opts($("st_y"),ys,st.y);
+  var ns=[];for(var n=1;n<=12;n++)ns.push([n,n+" "+T("мес.","ай")]);opts($("st_n"),ns,st.n);
+  var bs=document.querySelectorAll("#stOv .lsw button");for(var i=0;i<bs.length;i++){var on=bs[i].getAttribute("data-lang")===lang;bs[i].className=on?"on":"";bs[i].setAttribute("aria-pressed",on?"true":"false")}
+  setVal("st_org",st.org);setVal("st_dir",st.dir);setVal("st_fio",st.fio);setVal("st_pos",posVal());setVal("st_a",st.actual)}
+ function renderBody(){if(!built||!cur)return;var c=calc(),sum=$("stSum"),msg=$("stMsg"),doc=$("stDoc"),h="";
+  h+="<div><span>"+esc(T("По расчёту тарификатора","Тарификатор есебі бойынша"))+"</span><b>"+fmt(c.G)+"</b></div>";
+  if(c.A>0){h+="<div><span>"+esc(T("Фактически по листку","Парақ бойынша іс жүзінде"))+"</span><b>"+fmt(c.A)+"</b></div>";
+   if(c.ok){h+='<div class="bad"><span>'+esc(T("Недоплата в месяц","Айына кем төленгені"))+"</span><b>"+fmt(c.U)+"</b></div>";
+    if(c.n>1)h+='<div class="bad"><span>'+esc(T("Всего за "+c.n+" мес.",c.n+" айға барлығы"))+"</span><b>"+fmt(c.tot)+"</b></div>";
+    h+="<div><span>"+esc(T("На руки это примерно (в месяц)","Қолға тиетіні бойынша шамамен (айына)"))+"</span><b>"+fmt(c.netU)+"</b></div>"}}
+  sum.innerHTML=h;var ok=c.ok;
+  if(!(c.A>0)){msg.className="st-msg info";msg.textContent=T("Впишите сумму «Начислено» из расчётного листка — сайт сравнит её с расчётом и составит заявление.","Есеп айырысу парағындағы «Есептелді» сомасын жазыңыз — сайт оны есеппен салыстырып, өтініш жасайды.");msg.style.display=""}
+  else if(!ok){msg.className="st-msg";msg.textContent=c.U<=-1?T("Недоплаты нет: в листке на "+fmt(-c.U)+" больше, чем по расчёту. Заявление о перерасчёте не требуется. Если непонятно, откуда разница, попросите в бухгалтерии письменную расшифровку.","Кем төлем жоқ: парақта есептегіден "+fmt(-c.U)+" артық. Қайта есептеу туралы өтініш қажет емес. Айырма түсініксіз болса, бухгалтериядан жазбаша түсініктеме сұраңыз."):T("Недоплаты нет: начислено столько же, сколько по расчёту. Заявление о перерасчёте не требуется.","Кем төлем жоқ: есептегідей есептелген. Қайта есептеу туралы өтініш қажет емес.");msg.style.display=""}
+  else msg.style.display="none";
+  lastText=ok?build():"";doc.textContent=lastText;doc.style.display=ok?"":"none";
+  var bb=document.querySelectorAll("#stOv .st-ft button");for(var i=0;i<bb.length;i++)bb[i].disabled=!ok;
+  doc.setAttribute("lang",lang==="kk"?"kk":"ru")}
+ function render(){if(!built)return;renderLabels();renderBody()}
+ function card(){var res=$("res");if(!res||!cur)return;var old=$("stCard");if(old&&old.parentNode)old.parentNode.removeChild(old);
+  var A=num(cur.d.payslip),U=A>0?Math.round(cur.r.gross-A):0,div=document.createElement("div");div.className="stc";div.id="stCard";
+  div.innerHTML="<b>"+esc(T("Заявление о перерасчёте","Қайта есептеу туралы өтініш"))+"</b><p>"+esc(A>0&&U>=1?T("По листку недоначислено "+fmt(U)+" в месяц. Составьте заявление директору: расчёт, ссылки на законы и требование доплатить.","Парақ бойынша айына "+fmt(U)+" кем есептелген. Директорға өтініш жасаңыз: есеп, заңдарға сілтемелер және қосымша төлеу талабы."):T("Впишите, сколько начислено по расчётному листку, — сайт покажет недоплату и составит заявление директору со ссылками на законы.","Есеп айырысу парағы бойынша қанша есептелгенін жазыңыз — сайт кем төлемді көрсетіп, директорға заңдарға сілтеме жасалған өтініш дайындайды."))+'</p><button type="button" class="btn" data-st="open">'+esc(T("Составить заявление","Өтініш жасау"))+"</button>";
+  var det=res.querySelector(".det");if(det)res.insertBefore(div,det);else res.appendChild(div)}
+ function showModal(){ensure();open=true;opener=document.activeElement;$("stOv").hidden=false;document.documentElement.className+=" st-lock";render();$("stBd").scrollTop=0;setTimeout(function(){var f=$("st_org");if(f&&window.innerWidth>=700)f.focus()},50)}
+ function close(){if(!open)return;open=false;$("stOv").hidden=true;document.documentElement.className=document.documentElement.className.replace(/\s*st-lock/g,"");if(opener&&opener.focus)try{opener.focus()}catch(e){}}
+ function flash(s){var e=$("stOk");e.textContent=s;clearTimeout(flash._t);flash._t=setTimeout(function(){e.textContent=""},2500)}
+ function copy(){if(!lastText)return;var done=function(){flash(T("Скопировано","Көшірілді"))};
+  function fb(){var ta=document.createElement("textarea");ta.value=lastText;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.top="0";ta.style.left="0";ta.style.opacity="0";ta.style.fontSize="16px";document.body.appendChild(ta);ta.focus();ta.select();try{ta.setSelectionRange(0,lastText.length)}catch(x){}var ok=false;try{ok=document.execCommand("copy")}catch(x){}document.body.removeChild(ta);ok?done():flash(T("Не удалось скопировать — выделите текст вручную","Көшіру мүмкін болмады — мәтінді қолмен белгілеңіз"))}
+  try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(lastText).then(done,fb);return}}catch(x){}fb()}
+ function doPrint(){if(!lastText)return;$("stPrint").textContent=lastText;document.documentElement.className+=" st-printing";setTimeout(function(){try{window.print()}catch(x){}setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\s*st-printing/g,"")},1500)},50)}
+ function doDoc(){if(!lastText)return;var paras=lastText.split("\n").map(function(l){return"<p style=\"margin:0 0 4pt 0\">"+(l?esc(l):"&nbsp;")+"</p>"}).join("");
+  var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+esc(T("Заявление","Өтініш"))+'</title></head><body style="font-family:\'Times New Roman\',serif;font-size:14pt;line-height:1.3">'+paras+"</body></html>";
+  var blob=new Blob(["\ufeff",html],{type:"application/msword"}),name=T("Заявление_о_перерасчете.doc","Otinish_qayta_esepteu.doc");
+  try{if(navigator.msSaveOrOpenBlob){navigator.msSaveOrOpenBlob(blob,name);return}}catch(x){}
+  var url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.rel="noopener";document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url)},4000);flash(T("Файл сохранён в «Загрузки»","Файл «Жүктеулер» қалтасына сақталды"))}
+ document.addEventListener("click",function(e){var t=e.target;while(t&&t!==document&&!(t.getAttribute&&t.getAttribute("data-st")))t=t.parentNode;if(!t||t===document)return;var a=t.getAttribute("data-st");e.preventDefault();
+  if(a==="open")showModal();else if(a==="close")close();else if(a==="copy")copy();else if(a==="print")doPrint();else if(a==="doc")doDoc()},false);
+ function onResult(o){if(!o||!o.r||!o.d)return;cur=o;var nl=o.lang==="kk"?"kk":"ru";if(nl!==lang&&built){var ok0=$("stOk");if(ok0)ok0.textContent=""}lang=nl;
+  var ps=String(o.d.payslip||"").replace(/\s/g,"");if(num(ps)>0&&ps!==st.ps){st.ps=ps;st.actual=ps;st.aEd=false;save(st)}
+  card();if(open)render()}
+ return{onResult:onResult,_text:function(){return lastText},_calc:calc,_open:showModal,_close:close,_lang:function(){return lang}};
+})();
+</script>
+<style>
+/* ===== Отпускные и больничные ===== */
+.ob{padding-bottom:20px}
+.ob-ttl{font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.01em;margin:6px 0 6px}
+.ob-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+@media (min-width:900px){.ob-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-column-gap:24px;column-gap:24px;-webkit-align-items:start;align-items:start}}
+.ob-card .sn svg{display:block}
+.ob-g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-column-gap:10px;column-gap:10px;-webkit-align-items:end;align-items:end}
+.ob-g2>.fld{margin-top:14px}
+.ob input[type=date],.ob .fld input[type=text]{width:100%;font:inherit;font-size:16px;min-height:50px;padding:12px 12px;border:1.5px solid #d6d9ea;border-radius:12px;background:#fff;color:#161a33;-webkit-appearance:none;appearance:none;min-width:0}
+.ob input[type=date]{display:block;line-height:1.2}
+.ob input[type=date]::-webkit-date-and-time-value{text-align:left}
+.ob input:focus,.ob select:focus{outline:none;border-color:#6a3bf0;box-shadow:0 0 0 3px rgba(106,59,240,.15)}
+.ob .fld.sel select{width:100%;font:inherit;font-size:16px;min-height:50px;padding:12px 36px 12px 12px;border:1.5px solid #d6d9ea;border-radius:12px;background:#fff;color:#161a33;-webkit-appearance:none;appearance:none}
+.ob .hint{margin-top:6px}
+.ob-tg{margin-top:10px}
+.ob-earn{margin-top:14px;border:1.5px solid #e1e3ee;border-radius:14px;padding:0 12px;background:#fbfbfe}
+.ob-earn summary{cursor:pointer;font-weight:700;min-height:48px;line-height:1.35;padding:13px 22px 13px 0;list-style:none;position:relative;font-size:15px}
+.ob-earn summary::-webkit-details-marker{display:none}
+.ob-earn summary:after{content:"▾";position:absolute;right:0;top:13px;color:#5a2fd1}
+.ob-earn[open] summary:after{content:"▴"}
+.ob-earn[open]{padding-bottom:12px}
+.ob-hint{margin-top:0}
+.ob-btns{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ob-b{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:10px 14px;border-radius:12px;border:1.5px solid #d6d9ea;background:#fff;color:#241a7a;cursor:pointer;-webkit-appearance:none;appearance:none;text-align:center;max-width:100%}
+.ob-b.pri{border:0;color:#fff;background:#352bb5;background:linear-gradient(135deg,#2a2398,#6a3bf0);-webkit-flex:1 1 220px;flex:1 1 220px}
+.ob-b:disabled{opacity:.55;cursor:default}
+.empty .ob-b{margin-top:10px;width:100%}
+.ob-tb{margin-top:12px}
+.ob-m{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 62px;grid-column-gap:6px;column-gap:6px;-webkit-align-items:center;align-items:center;padding:5px 0;border-top:1px solid #eceef6}
+.ob-m label{font-size:14px;font-weight:650;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+.ob-m label small{display:block;font-weight:500;color:#7a7f99;font-size:12px}
+.ob-m input{width:100%;min-width:0;font:inherit;font-size:16px;min-height:44px;padding:8px 8px;border:1.5px solid #d6d9ea;border-radius:10px;background:#fff;color:#161a33;-webkit-appearance:none;appearance:none}
+.ob-m input:disabled{background:#f1f2f7;border-color:#e6e8f0}
+.ob-m.nw label{color:#9a9eb5}
+.ob-mh{border-top:0;font-size:12px;font-weight:700;color:#6b7090;text-transform:uppercase;letter-spacing:.04em;padding-bottom:2px}
+.ob-res{margin-top:16px}
+.ob-res .rc-h{margin-bottom:4px}
+.ob-res .chk{margin:10px 0}
+.ob-law{margin-top:10px}.ob-law ul{margin:4px 0 0 18px;padding:0;font-size:13.5px;color:#555b78}.ob-law li{margin:6px 0}
+@media (max-width:359px){.ob-m{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 54px}.ob-g2{grid-template-columns:minmax(0,1fr)}}
+.ob-ck{display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;gap:12px;cursor:pointer;min-height:48px;padding:8px 0;margin-top:6px}
+.ob-ck input{-webkit-flex:none;flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:#5a2fd1;cursor:pointer}
+.ob-rs{margin-top:8px}
+.ob input.ob-ro{background:#f1f2f7;color:#3d3a7a}
+@media print{.ob{display:none}}
+</style>
+<script>
+/* ===== Отпускные и больничные (рус/каз) ===== */
+var TRF_OB=(function(){
+ var KEY="trf_ob1",lang="ru",cur=null,built=false;
+ var MRP={2025:3932,2026:4325,2027:4693};
+ var KURB={2025:"2025-06-06",2026:"2026-05-27",2027:"2027-05-16"};
+ var MRU=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+ var MKK=["қаңтар","ақпан","наурыз","сәуір","мамыр","маусым","шілде","тамыз","қыркүйек","қазан","қараша","желтоқсан"];
+ function T(r,k){return lang==="kk"?k:r}
+ function $(id){return document.getElementById(id)}
+ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+ function sp(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0")}
+ function fmt(n){var r=Math.round(Math.abs(n));return(n<0&&r>0?"−":"")+sp(r)+"\u00a0₸"}
+ function fmt2(n){var r=Math.round(n*100),i=Math.floor(r/100),c=r%100;return sp(i)+","+(c<10?"0":"")+c+"\u00a0₸"}
+ function num(s){var v=parseFloat(String(s==null?"":s).replace(/[\s\u00a0₸]/g,"").replace(",","."));return isFinite(v)?v:0}
+ function pad(n){return(n<10?"0":"")+n}
+ function iso(y,m,d){return y+"-"+pad(m)+"-"+pad(d)}
+ function dIso(dt){return iso(dt.getFullYear(),dt.getMonth()+1,dt.getDate())}
+ function pIso(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||""));if(!m)return null;var y=+m[1],mo=+m[2],d=+m[3],dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d||y<2000||y>2100)return null;return dt}
+ function addD(dt,n){return new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+n)}
+ function dmy(dt){return pad(dt.getDate())+"."+pad(dt.getMonth()+1)+"."+dt.getFullYear()}
+ function mKey(y,m){return y+"-"+pad(m+1)}
+ function mName(y,m){return lang==="kk"?y+" ж. "+MKK[m]:MRU[m]+" "+y}
+ function mrp(y){return MRP[y]||(y<2025?MRP[2025]:MRP[2027])}
+ /* --- календарь (баланс рабочего времени) --- */
+ var CC={};
+ function cal(y,six){var k=y+(six?"s":"f");if(CC[k])return CC[k];
+  var st=[[1,1],[1,2],[3,8],[3,21],[3,22],[3,23],[5,1],[5,7],[5,9],[7,6],[10,25],[12,16]];
+  if(y<=2025)st.push([8,30]);if(y>=2027)st.push([3,15]);
+  st.sort(function(a,b){return a[0]-b[0]||a[1]-b[1]});
+  var hol={},off={},i;
+  for(i=0;i<st.length;i++){var s=iso(y,st[i][0],st[i][1]);hol[s]=1;off[s]=1}
+  off[iso(y,1,7)]=1;if(KURB[y])off[KURB[y]]=1;
+  var wk=function(dt){var w=dt.getDay();return six?w===0:(w===0||w===6)};
+  for(i=0;i<st.length;i++){var dt=new Date(y,st[i][0]-1,st[i][1]);if(!wk(dt))continue;var n=addD(dt,1);while(wk(n)||off[dIso(n)])n=addD(n,1);off[dIso(n)]=1}
+  return CC[k]={hol:hol,off:off,wk:wk}}
+ function isWork(dt,six){var c=cal(dt.getFullYear(),six);return !c.wk(dt)&&!c.off[dIso(dt)]}
+ function isHol(dt){return !!cal(dt.getFullYear(),false).hol[dIso(dt)]}
+ function norm(y,m,six){var n=0,d=new Date(y,m,1);while(d.getMonth()===m){if(isWork(d,six))n++;d=addD(d,1)}return n}
+ function calOk(y){return y>=2025&&y<=2027}
+ /* --- хранилище --- */
+ function load(){var o={};try{o=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){o={}}return o}
+ var st=load();
+ function fix(){if(!st.m||typeof st.m!=="object")st.m={};if(!st.v)st.v={};if(!st.s)st.s={};
+  var now=new Date();if(!pIso(st.v.start)){var vy=now.getFullYear()+(now.getMonth()>=6?1:0);st.v.start=iso(vy,7,1)}
+  if(!pIso(st.s.start)){st.s.start=dIso(now)}if(!pIso(st.s.end)){st.s.end=dIso(addD(pIso(st.s.start),4))}
+  if(st.v.hp===undefined)st.v.hp=true}
+ fix();
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ function six(){return false}
+ function dset(){return cur&&cur.d?cur.d:{}}
+ function vDays(){var n=parseInt(st.v.days,10);if(st.v.daysEd&&n>=1&&n<=200)return n;return cur&&!cur.isPed?30:56}
+ function hAmt(){if(st.v.haEd)return num(st.v.ha);return cur&&cur.r?Math.round(cur.r.stavka||0):0}
+ /* --- расчётный период --- */
+ function win(dt){var a=[],y=dt.getFullYear(),m=dt.getMonth();for(var i=12;i>=1;i--){var mm=m-i,yy=y;while(mm<0){mm+=12;yy--}a.push({y:yy,m:mm,k:mKey(yy,mm)})}return a}
+ function avg(w){var S=0,D=0,n=0,rows=[],bad=false,ws=st.ws||"";
+  for(var i=0;i<w.length;i++){var x=w[i],nr=norm(x.y,x.m,six()),r=st.m[x.k]||{},row={x:x,nr:nr,nw:!!(ws&&x.k<ws),s:0,d:0,used:false};
+   if(!row.nw){row.s=num(r.s);row.d=String(r.d==null?"":r.d).trim()===""?nr:num(r.d);if(row.d>nr){row.over=true;bad=true}
+    if(row.s>0&&row.d>0){row.used=true;S+=row.s;D+=row.d;n++}else if(row.s>0&&!(row.d>0))bad=true}
+   rows.push(row)}
+  return{S:S,D:D,n:n,rows:rows,bad:bad,sdz:D>0?Math.round(S/D*100)/100:0}}
+ function held(A,y,useDed){var d=dset(),p=d.pension==="1",opv=p?0:Math.round(A*.1),vos=p?0:Math.round(A*.02),dd=useDed&&d.ded==="1"?30*mrp(y):0,
+  ipn=Math.round(Math.max(0,A-opv-vos-dd)*.1),un=d.union==="1"?Math.round(A*.01):0,tot=opv+vos+ipn+un;
+  return{opv:opv,vos:vos,dd:dd,ipn:ipn,un:un,tot:tot,net:A-tot,p:p,u:d.union==="1"}}
+ /* --- отпуск --- */
+ function calcV(){var S=pIso(st.v.start);if(!S)return{err:T("Укажите первый день отпуска.","Демалыстың бірінші күнін көрсетіңіз.")};
+  var N=vDays(),c=0,d=S,ex=[],g=0;while(true){if(isHol(d))ex.push(d);else{c++;if(c>=N)break}d=addD(d,1);if(++g>800)break}
+  var E=d,wdc=0;for(d=S;d<=E;d=addD(d,1))if(isWork(d,false))wdc++;
+  var man=!!st.v.wdEd&&String(st.v.wd==null?"":st.v.wd).trim()!=="",wd=man?Math.max(1,Math.round(num(st.v.wd))):wdc;
+  var w=win(S),a=avg(w),pay=Math.round(a.sdz*wd),h=st.v.hp?Math.round(hAmt()):0,G=pay+h;
+  return{S:S,E:E,N:N,ex:ex,wd:wd,wdc:wdc,man:man,w:w,a:a,pay:pay,h:h,G:G,hd:held(G,S.getFullYear(),!!st.v.ded),ok:a.D>0}}
+ /* --- больничный --- */
+ function calcS(){var S=pIso(st.s.start),E=pIso(st.s.end);
+  if(!S)return{err:T("Укажите первый день болезни.","Ауырған алғашқы күнді көрсетіңіз.")};
+  if(!E)return{err:T("Укажите последний день болезни.","Ауырудың соңғы күнін көрсетіңіз.")};
+  if(E<S)return{err:T("Последний день болезни раньше первого — проверьте даты.","Ауырудың соңғы күні бірінші күнінен ерте — күндерді тексеріңіз.")};
+  var cd=Math.round((E-S)/864e5)+1;if(cd>366)return{err:T("Период больше года — проверьте даты.","Кезең бір жылдан ұзақ — күндерді тексеріңіз.")};
+  var w=win(S),a=avg(w),ms=[],cur0=null;
+  for(var d=S;d<=E;d=addD(d,1)){var k=mKey(d.getFullYear(),d.getMonth());if(!cur0||cur0.k!==k){cur0={k:k,y:d.getFullYear(),m:d.getMonth(),wd:0};ms.push(cur0)}if(isWork(d,six()))cur0.wd++}
+  var raw=0,G=0,capped=false;
+  for(var i=0;i<ms.length;i++){var x=ms[i];x.amt=Math.round(a.sdz*x.wd);x.cap=25*mrp(x.y);x.paid=st.s.vet?x.amt:Math.min(x.amt,x.cap);if(x.paid<x.amt)capped=true;raw+=x.amt;G+=x.paid}
+  var wd=0;for(i=0;i<ms.length;i++)wd+=ms[i].wd;
+  return{S:S,E:E,cd:cd,wd:wd,w:w,a:a,ms:ms,raw:raw,G:G,capped:capped,hd:held(G,S.getFullYear(),!!st.s.ded),ok:a.D>0}}
+ /* --- разметка --- */
+ function rw(t,sm,v,cls){return'<div class="rw'+(cls?" "+cls:"")+'"><div class="rt">'+esc(t)+(sm?"<small>"+esc(sm)+"</small>":"")+'</div><div class="rm">'+esc(v)+"</div></div>"}
+ function sel(id,f,arr,val){var h='<select id="'+id+'" data-ob="'+f+'">';for(var i=0;i<arr.length;i++)h+='<option value="'+esc(arr[i][0])+'"'+(String(arr[i][0])===String(val)?" selected":"")+">"+esc(arr[i][1])+"</option>";return h+"</select>"}
+ function tog(id,f,on,t,sm){return'<label class="tg ob-tg" for="'+id+'"><input type="checkbox" id="'+id+'" data-ob="'+f+'"'+(on?" checked":"")+'><span class="sw"></span><span class="tl">'+esc(t)+(sm?"<small>"+esc(sm)+"</small>":"")+"</span></label>"}
+ function wsOpts(){var a=[["",T("12 месяцев и больше","12 ай және одан көп")]],now=new Date(),y=now.getFullYear(),m=now.getMonth()+12;
+  for(var i=0;i<48;i++){var mm=m-i,yy=y;while(mm<0){mm+=12;yy--}while(mm>11){mm-=12;yy++}a.push([mKey(yy,mm),mName(yy,mm)])}
+  if(st.ws&&!a.some(function(x){return x[0]===st.ws})){var p=st.ws.split("-");a.push([st.ws,mName(+p[0],+p[1]-1)])}return a}
+ function hasM(){for(var k in st.m)if(st.m.hasOwnProperty(k)&&num(st.m[k].s)>0)return true;return false}
+ function earnBox(b){var g=cur&&cur.r?Math.round(cur.r.gross):0;
+  return'<details class="ob-earn" id="ob'+b+'_e"'+(st.open||!hasM()?" open":"")+'><summary id="ob'+b+'_es"></summary>'+
+   '<p class="hint ob-hint">'+esc(T("12 календарных месяцев до месяца, в котором начинается "+(b==="V"?"отпуск":"болезнь")+". Если работаете меньше — только отработанные месяцы (ТК, ст. 114 п. 2). Вписывайте «Начислено» до удержаний — без больничных, отпускных, пособия на оздоровление, материальной помощи и разовых премий (приложение к Правилам № 908). Если в месяце были отпуск или больничный — уберите эти дни и суммы (п. 4 Правил). Пустая сумма — месяц не учитывается.",
+    (b==="V"?"Демалыс":"Ауыру")+" басталатын айға дейінгі 12 күнтізбелік ай. Аз жұмыс істесеңіз — тек жұмыс істеген айлар (ЕК, 114-баптың 2-тармағы). Ұстап қалуларға дейінгі «Есептелгені» сомасын жазыңыз — ауырғандық, демалыс ақысы, сауықтыру жәрдемақысы, материалдық көмек және біржолғы сыйлықақылар кірмейді (№ 908 Қағидаларға қосымша). Айда демалыс немесе ауырғандық болса — сол күндер мен сомаларды алып тастаңыз (Қағидалардың 4-тармағы). Сома бос болса — ай есепке алынбайды."))+"</p>"+
+   '<div class="fld sel"><label class="lb" for="ob'+b+'_ws">'+esc(T("Работаю в этой организации с","Осы ұйымда жұмыс басталған ай"))+"</label>"+sel("ob"+b+"_ws","ws",wsOpts(),st.ws||"")+"</div>"+
+   '<div class="ob-btns"><button type="button" class="ob-b pri" data-oa="fill"'+(g?"":" disabled")+">"+esc(g?T("Заполнить из расчёта: "+fmt(g)+" в месяц","Есептен толтыру: айына "+fmt(g)):T("Заполнить из расчёта (сначала нажмите «Рассчитать»)","Есептен толтыру (алдымен «Есептеу» батырмасын басыңыз)"))+'</button><button type="button" class="ob-b" data-oa="clr">'+esc(T("Очистить таблицу","Кестені тазалау"))+"</button></div>"+
+   '<div class="ob-tb" id="ob'+b+'_t"></div></details>'}
+ function table(b,w){var h='<div class="ob-m ob-mh"><span>'+esc(T("Месяц","Ай"))+"</span><span>"+esc(T("Начислено, ₸","Есептелгені, ₸"))+"</span><span>"+esc(T("Раб. дней","Жұм. күн"))+"</span></div>",ws=st.ws||"";
+  for(var i=0;i<w.length;i++){var x=w[i],nr=norm(x.y,x.m,six()),r=st.m[x.k]||{},nw=ws&&x.k<ws,id="ob"+b+"_"+x.k;
+   h+='<div class="ob-m'+(nw?" nw":"")+'"><label for="'+id+'s">'+esc(mName(x.y,x.m))+"<small>"+esc(nw?T("не работал(а)","жұмыс істемеген"):T("норма "+nr+" дн.","норма "+nr+" күн"))+"</small></label>"+
+    '<input type="text" inputmode="numeric" id="'+id+'s" data-om="'+x.k+'|s" value="'+esc(nw?"":(r.s||""))+'"'+(nw?" disabled":"")+' autocomplete="off" aria-label="'+esc(mName(x.y,x.m)+": "+T("начислено","есептелгені"))+'">'+
+    '<input type="text" inputmode="numeric" id="'+id+'d" data-om="'+x.k+'|d" value="'+esc(nw?"":(r.d==null?"":r.d))+'" placeholder="'+nr+'"'+(nw?" disabled":"")+' autocomplete="off" aria-label="'+esc(mName(x.y,x.m)+": "+T("рабочих дней","жұмыс күні"))+'"></div>'}
+  return h}
+ function law(b){var L=b==="V"?[
+   T("Трудовой кодекс РК: ст. 88 — основной оплачиваемый отпуск не менее 24 календарных дней; ст. 90 п. 1 — отпуск считается в календарных днях без учёта праздничных; ст. 92 п. 4 — отпускные выплачиваются не позднее чем за 3 рабочих дня до отпуска; ст. 114 — средняя зарплата за 12 месяцев или за фактически отработанное время.","ҚР Еңбек кодексі: 88-бап — негізгі ақы төленетін демалыс кемінде 24 күнтізбелік күн; 90-баптың 1-тармағы — демалыс мереке күндерін есептемей, күнтізбелік күнмен есептеледі; 92-баптың 4-тармағы — демалыс ақысы демалысқа дейін кемінде 3 жұмыс күні бұрын төленеді; 114-бап — орташа жалақы 12 айдағы немесе іс жүзінде жұмыс істеген уақыттағы жалақыдан есептеледі."),
+   T("Закон РК «О статусе педагога» от 27.12.2019 № 293-VI, ст. 12 п. 1 пп. 3) и 4) — отпуск 56 календарных дней и пособие на оздоровление не менее одного должностного оклада раз в календарный год.","ҚР «Педагог мәртебесі туралы» 2019 жылғы 27.12. № 293-VI Заңы, 12-баптың 1-тармағының 3) және 4) тармақшалары — 56 күнтізбелік күн демалыс және күнтізбелік жылына бір рет кемінде бір лауазымдық айлықақы мөлшерінде сауықтыру жәрдемақысы."),
+   T("ТК РК, ст. 139 п. 10 — гражданским служащим (не педагогам): отпуск не менее 30 календарных дней и пособие на оздоровление в размере должностного оклада; ПП РК от 31.12.2015 № 1193 — пособие на оздоровление в размере одного ДО.","ҚР ЕК, 139-баптың 10-тармағы — азаматтық қызметшілерге (педагог еместерге): кемінде 30 күнтізбелік күн демалыс және лауазымдық айлықақы мөлшерінде сауықтыру жәрдемақысы; ҚР Үкіметінің 2015 жылғы 31.12. № 1193 қаулысы — бір ЛА мөлшерінде сауықтыру жәрдемақысы."),
+   T("Единые правила исчисления средней заработной платы (приказ Министра здравоохранения и социального развития РК от 30.11.2015 № 908, ред. от 28.05.2026): п. 2 — расчётный период; п. 4 — исключаются дни отпуска и болезни; п. 7 — средний дневной заработок × рабочие дни периода по балансу; п. 8–9 — начисленная зарплата : рабочие дни; п. 13 — повышение оклада; приложение — что не учитывается.","Орташа жалақыны есептеудің бірыңғай қағидалары (ҚР Денсаулық сақтау және әлеуметтік даму министрінің 2015 жылғы 30.11. № 908 бұйрығы, 28.05.2026 ред.): 2-тармақ — есеп айырысу кезеңі; 4-тармақ — демалыс пен ауырған күндер алынып тасталады; 7-тармақ — орташа күндік жалақы × баланс бойынша кезеңнің жұмыс күндері; 8–9-тармақтар — есептелген жалақы : жұмыс күндері; 13-тармақ — айлықақының өсуі; қосымша — есепке алынбайтын төлемдер."),
+   T("Налоговый кодекс РК (с 01.01.2026), ст. 403 — ИПН 10 %, вычет 30 МРП; Социальный кодекс РК — ОПВ 10 %; Закон РК «Об обязательном социальном медицинском страховании», ст. 28 — ВОСМС 2 %.","ҚР Салық кодексі (01.01.2026 бастап), 403-бап — ЖТС 10 %, 30 АЕК шегерім; ҚР Әлеуметтік кодексі — МЗЖ 10 %; «Міндетті әлеуметтік медициналық сақтандыру туралы» ҚР Заңы, 28-бап — МӘМС 2 %."),
+   T("Баланс рабочего времени Минтруда РК на 2025 г., на 2026 г. (пересчитан 29.06.2026: 15 марта — День Конституции с 2027 г., 30 августа исключён) и на 2027 г. (предварительно).","ҚР Еңбек министрлігінің 2025, 2026 (29.06.2026 қайта есептелген: 15 наурыз — 2027 жылдан Конституция күні, 30 тамыз алынып тасталды) және 2027 (алдын ала) жылдарға арналған жұмыс уақытының балансы.")
+  ]:[
+   T("Трудовой кодекс РК, ст. 133: п. 1–3 — пособие платит работодатель за свой счёт с первого дня нетрудоспособности до её окончания, основание — лист о временной нетрудоспособности; п. 4 — когда не выплачивается (в т. ч. за дни болезни в ежегодном отпуске); п. 4-1 — средний дневной заработок × рабочие дни болезни, не более 25 МРП за месяц, исключения; п. 5 — работодатель вправе доплачивать сверх пособия.","ҚР Еңбек кодексі, 133-бап: 1–3-тармақтар — жәрдемақыны жұмыс беруші өз қаражатынан жарамсыздықтың бірінші күнінен бастап аяқталғанға дейін төлейді, негізі — еңбекке уақытша жарамсыздық парағы; 4-тармақ — қай кезде төленбейді (оның ішінде жыл сайынғы демалыстағы ауырған күндер); 4-1-тармақ — орташа күндік жалақы × ауырған жұмыс күндері, айына 25 АЕК-тен аспайды, ерекшеліктер; 5-тармақ — жұмыс беруші жәрдемақыдан бөлек қосымша төлей алады."),
+   T("ТК РК, ст. 114; Единые правила исчисления средней заработной платы (приказ № 908 от 30.11.2015, ред. от 28.05.2026), п. 7–9 — средний дневной заработок.","ҚР ЕК, 114-бап; Орташа жалақыны есептеудің бірыңғай қағидалары (2015 жылғы 30.11. № 908 бұйрық, 28.05.2026 ред.), 7–9-тармақтар — орташа күндік жалақы."),
+   T("Закон РК «О ветеранах» от 06.05.2020 № 334-VI, ст. 5 — ветераны боевых действий на территории других государств; для них предел 25 МРП не применяется (ТК, ст. 133 п. 4-1).","ҚР «Ардагерлер туралы» 2020 жылғы 06.05. № 334-VI Заңы, 5-бап — басқа мемлекеттердің аумағындағы ұрыс қимылдарының ардагерлері; оларға 25 АЕК шегі қолданылмайды (ЕК, 133-баптың 4-1-тармағы)."),
+   T("ТК РК, ст. 94 — при болезни во время отпуска отпуск переносится или продлевается.","ҚР ЕК, 94-бап — демалыс кезінде ауырса, демалыс ауыстырылады немесе ұзартылады."),
+   T("Приказ Министра здравоохранения РК от 18.11.2020 № ҚР ДСМ-198/2020 — выдача листа о временной нетрудоспособности.","ҚР Денсаулық сақтау министрінің 2020 жылғы 18.11. № ҚР ДСМ-198/2020 бұйрығы — еңбекке уақытша жарамсыздық парағын беру."),
+   T("МРП (законы о республиканском бюджете): 2025 — 3 932 ₸, 2026 — 4 325 ₸, 2027 — 4 693 ₸. Предел 25 МРП в месяц: 98 300 ₸, 108 125 ₸, 117 325 ₸. Пониженный МРП 4 325 ₸ на 2027 г. — только для отдельных госпособий, не для работодателя.","АЕК (республикалық бюджет туралы заңдар): 2025 — 3 932 ₸, 2026 — 4 325 ₸, 2027 — 4 693 ₸. Айына 25 АЕК шегі: 98 300 ₸, 108 125 ₸, 117 325 ₸. 2027 жылғы 4 325 ₸ төмендетілген АЕК тек жекелеген мемлекеттік жәрдемақыларға қолданылады, жұмыс берушіге емес."),
+   T("Налоговый кодекс РК (с 01.01.2026), ст. 403 — ИПН 10 %; Социальный кодекс РК — ОПВ 10 %; Закон «Об ОСМС», ст. 28 — ВОСМС 2 %.","ҚР Салық кодексі (01.01.2026 бастап), 403-бап — ЖТС 10 %; ҚР Әлеуметтік кодексі — МЗЖ 10 %; «МӘМС туралы» Заң, 28-бап — МӘМС 2 %.")
+  ];return'<details class="det ob-law"><summary>'+esc(T("Нормы закона (НПА)","Құқықтық негіздер (НҚА)"))+"</summary><ul>"+L.map(function(s){return"<li>"+esc(s)+"</li>"}).join("")+"</ul></details>"}
+ var ICV='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+ var ICS='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
+ function build(){var root=$("ob");if(!root)return;built=true;var h=vDays();
+  root.setAttribute("aria-label",T("Отпускные и больничные","Демалыс ақысы және ауырғандық жәрдемақысы"));
+  root.innerHTML='<h2 class="ob-ttl" id="obTtl">'+esc(T("Отпускные и больничные","Демалыс ақысы және ауырғандық"))+'</h2><p class="legend" id="obLeg">'+esc(T("Справочный расчёт по Трудовому кодексу и Правилам № 908. Заработок можно подставить из расчёта выше.","Еңбек кодексі мен № 908 Қағидалар бойынша анықтамалық есеп. Жалақыны жоғарыдағы есептен қоюға болады."))+"</p>"+
+  '<div class="ob-cols"><div class="step ob-card" id="obV"><div class="sh"><span class="sn">'+ICV+'</span><div><h2 id="obV_h">'+esc(T("Расчёт отпускных","Демалыс ақысын есептеу"))+"</h2><p>"+esc(T("Средний дневной заработок × рабочие дни отпуска","Орташа күндік жалақы × демалыстағы жұмыс күндері"))+"</p></div></div>"+
+   '<div class="ob-g2"><div class="fld"><label class="lb" for="ob_vs">'+esc(T("Первый день отпуска","Демалыстың бірінші күні"))+'</label><input type="date" id="ob_vs" data-ob="v.start" value="'+esc(st.v.start)+'"></div>'+
+   '<div class="fld"><label class="lb" for="ob_vd">'+esc(T("Календарных дней","Күнтізбелік күн"))+'</label><input type="text" inputmode="numeric" id="ob_vd" data-ob="v.days" value="'+h+'" autocomplete="off"></div></div>'+
+   '<p class="hint">'+esc(T("Педагогам — 56 дней (Закон «О статусе педагога», ст. 12). Другим работникам школы — не менее 30 (ТК, ст. 139 п. 10) или по колдоговору.","Педагогтерге — 56 күн («Педагог мәртебесі туралы» Заң, 12-бап). Мектептің басқа қызметкерлеріне — кемінде 30 күн (ЕК, 139-баптың 10-тармағы) немесе ұжымдық шарт бойынша."))+"</p>"+
+   '<div class="fld"><label class="lb" for="ob_vw">'+esc(T("Рабочих дней в отпуске","Демалыстағы жұмыс күндері"))+'</label><input type="text" inputmode="numeric" id="ob_vw" data-ob="v.wd" value="" autocomplete="off"><p class="hint" id="ob_vwh"></p><button type="button" class="ob-b ob-rs" data-oa="wdreset" id="ob_vwr" style="display:none">'+esc(T("Вернуть по календарю","Күнтізбе бойынша қайтару"))+'</button></div>'+
+   tog("ob_vh","v.hp",!!st.v.hp,T("Пособие на оздоровление","Сауықтыруға арналған жәрдемақы"),T("Не менее 1 должностного оклада, раз в календарный год при отпуске (Закон «О статусе педагога», ст. 12 п. 1 пп. 4).","Кемінде 1 лауазымдық айлықақы, күнтізбелік жылына бір рет демалыспен бірге («Педагог мәртебесі туралы» Заң, 12-баптың 1-тармағының 4) тармақшасы)."))+
+   '<div class="fld" id="ob_vhaw"'+(st.v.hp?"":' style="display:none"')+'><label class="lb" for="ob_vha">'+esc(T("Сумма пособия на оздоровление, ₸","Сауықтыру жәрдемақысының сомасы, ₸"))+'</label><input type="text" inputmode="numeric" id="ob_vha" data-ob="v.ha" value="'+esc(st.v.haEd?st.v.ha:(hAmt()||""))+'" autocomplete="off"><p class="hint">'+esc(T("Подставляется должностной оклад за ставку из расчёта. Если по колдоговору иначе — исправьте.","Есептегі бір мөлшерлемеге арналған лауазымдық айлықақы қойылады. Ұжымдық шартта басқаша болса — түзетіңіз."))+"</p></div>"+
+   '<div id="ob_vdedw">'+tog("ob_vded","v.ded",!!st.v.ded,T("Применить вычет 30 МРП к этой выплате","Осы төлемге 30 АЕК шегерімін қолдану"),T("Обычно вычет уже учтён в зарплате за этот месяц — тогда не включайте.","Әдетте шегерім осы айдың жалақысында ескерілген — онда қоспаңыз."))+"</div>"+
+   earnBox("V")+'<div class="ob-res" id="obV_r" aria-live="polite"></div>'+law("V")+"</div>"+
+  '<div class="step ob-card" id="obS"><div class="sh"><span class="sn">'+ICS+'</span><div><h2 id="obS_h">'+esc(T("Расчёт больничных","Ауырғандық жәрдемақысын есептеу"))+"</h2><p>"+esc(T("Пособие по временной нетрудоспособности за счёт работодателя (ТК, ст. 133)","Жұмыс беруші төлейтін еңбекке уақытша жарамсыздық жәрдемақысы (ЕК, 133-бап)"))+"</p></div></div>"+
+   '<div class="ob-g2"><div class="fld"><label class="lb" for="ob_ss">'+esc(T("Первый день болезни","Ауырған алғашқы күн"))+'</label><input type="date" id="ob_ss" data-ob="s.start" value="'+esc(st.s.start)+'"></div>'+
+   '<div class="fld"><label class="lb" for="ob_se">'+esc(T("Последний день (по листу)","Соңғы күн (парақ бойынша)"))+'</label><input type="date" id="ob_se" data-ob="s.end" value="'+esc(st.s.end)+'"></div></div>'+
+   '<label class="ob-ck" for="ob_svet"><input type="checkbox" id="ob_svet" data-ob="s.vet"'+(st.s.vet?" checked":"")+'><span class="tl">'+esc(T("Числюсь ветераном боевых действий","Ұрыс қимылдарының ардагерімін"))+"<small>"+esc(T("Тогда предел 25 МРП в месяц не применяется (ТК, ст. 133 п. 4-1). Без предела также при трудовом увечье и профзаболевании.","Онда айына 25 АЕК шегі қолданылмайды (ЕК, 133-баптың 4-1-тармағы). Еңбек жарақаты мен кәсіптік ауруда да шек қолданылмайды."))+"</small></span></label>"+
+   '<div id="ob_sdedw">'+tog("ob_sded","s.ded",!!st.s.ded,T("Применить вычет 30 МРП к этой выплате","Осы төлемге 30 АЕК шегерімін қолдану"),T("Обычно вычет уже учтён в зарплате за этот месяц — тогда не включайте.","Әдетте шегерім осы айдың жалақысында ескерілген — онда қоспаңыз."))+"</div>"+
+   earnBox("S")+'<div class="ob-res" id="obS_r" aria-live="polite"></div>'+law("S")+"</div></div>";
+  tables();upd()}
+ function tables(){var v=calcV(),s=calcS();var tv=$("obV_t"),ts=$("obS_t");
+  if(tv)tv.innerHTML=v.w?table("V",v.w):"";if(ts)ts.innerHTML=s.w?table("S",s.w):""}
+ function sumTxt(a){return a.n?T("Заработок за расчётный период: "+a.n+" мес., "+fmt(a.S),"Есеп айырысу кезеңіндегі жалақы: "+a.n+" ай, "+fmt(a.S)):T("Заработок за расчётный период — заполните","Есеп айырысу кезеңіндегі жалақы — толтырыңыз")}
+ function dedRows(hd,G){var h="",d=dset();
+  h+=rw(T("ОПВ, 10 %","МЗЖ, 10 %"),hd.p?T("не удерживается: пенсия за выслугу лет","ұсталмайды: еңбек сіңірген жылдары үшін зейнетақы"):"",hd.p?"0\u00a0₸":"−"+fmt(hd.opv));
+  h+=rw(T("ВОСМС, 2 %","МӘМС жарналары, 2 %"),hd.p?T("не удерживается у получателей пенсии за выслугу лет","еңбек сіңірген жылдары үшін зейнетақы алушылардан ұсталмайды"):"",hd.p?"0\u00a0₸":"−"+fmt(hd.vos));
+  h+=rw(T("ИПН, 10 %","ЖТС, 10 %"),T("("+fmt(G)+" − ОПВ − ВОСМС"+(hd.dd?" − вычет "+fmt(hd.dd):"")+") × 10 %","("+fmt(G)+" − МЗЖ − МӘМС"+(hd.dd?" − "+fmt(hd.dd)+" шегерім":"")+") × 10 %"),"−"+fmt(hd.ipn));
+  if(hd.u)h+=rw(T("Профсоюзные взносы, 1 %","Кәсіподақ жарналары, 1 %"),"","−"+fmt(hd.un));
+  h+='<div class="net"><span>'+esc(T("На руки примерно","Қолға шамамен"))+"</span><b>"+fmt(hd.net)+"</b></div>";
+  h+='<p class="rn">'+esc(cur?T("Удержания — по вашим настройкам из расчёта: пенсионер — "+(hd.p?"да":"нет")+", профсоюз — "+(hd.u?"да":"нет")+".","Ұстап қалулар — есептегі баптауларыңыз бойынша: зейнеткер — "+(hd.p?"иә":"жоқ")+", кәсіподақ — "+(hd.u?"иә":"жоқ")+"."):T("Сначала нажмите «Рассчитать» вверху — тогда заработок и удержания (пенсионер, профсоюз) подставятся из ваших данных.","Алдымен жоғарыдағы «Есептеу» батырмасын басыңыз — сонда жалақы мен ұстап қалулар (зейнеткер, кәсіподақ) деректеріңізден қойылады."))+"</p>";return h}
+ function need(){var g=cur&&cur.r?Math.round(cur.r.gross):0;return'<div class="empty"><b>'+esc(T("Нужен заработок за расчётный период","Есеп айырысу кезеңіндегі жалақы керек"))+"</b><p>"+esc(T("Откройте «Заработок за расчётный период» и впишите суммы по месяцам"+(g?" или нажмите кнопку ниже.":". Или сначала нажмите «Рассчитать» вверху — тогда можно подставить зарплату из расчёта."),"«Есеп айырысу кезеңіндегі жалақы» бөлімін ашып, айлар бойынша сомаларды жазыңыз"+(g?" немесе төмендегі батырманы басыңыз.":". Немесе алдымен жоғарыдағы «Есептеу» батырмасын басыңыз — сонда есептегі жалақыны қоюға болады.")))+"</p>"+(g?'<button type="button" class="ob-b pri" data-oa="fill">'+esc(T("Заполнить из расчёта: "+fmt(g)+" в месяц","Есептен толтыру: айына "+fmt(g)))+"</button>":"")+"</div>"}
+ function warnCal(dates){var bad=false,y27=false;for(var i=0;i<dates.length;i++){var y=dates[i].getFullYear();if(!calOk(y))bad=true;if(y===2027)y27=true}
+  var h="";if(bad)h+='<div class="chk warn">'+esc(T("Календарь рабочих дней заложен на 2025–2027 годы. Для других лет дни посчитаны по общим правилам — проверьте в бухгалтерии.","Жұмыс күндерінің күнтізбесі 2025–2027 жылдарға енгізілген. Басқа жылдар үшін күндер жалпы ережемен есептелді — бухгалтериядан тексеріңіз."))+"</div>";
+  else if(y27)h+='<p class="rn">'+esc(T("Календарь 2027 года предварительный: Курбан айт — 16 мая (воскресенье); если Правительство перенесёт выходные, число рабочих дней изменится.","2027 жылғы күнтізбе алдын ала: Құрбан айт — 16 мамыр (жексенбі); Үкімет демалыс күндерін ауыстырса, жұмыс күндерінің саны өзгереді."))+"</p>";return h}
+ function aRows(a){var r=a.rows,h="";var sm=[];for(var i=0;i<r.length;i++)if(r[i].used)sm.push(r[i]);
+  h+=rw(T("Средний дневной заработок","Орташа күндік жалақы"),T(fmt(a.S)+" : "+a.D+" раб. дн. за "+a.n+" мес. (п. 8–9 Правил № 908)",fmt(a.S)+" : "+a.n+" айдағы "+a.D+" жұм. күн (№ 908 Қағидалардың 8–9-тармақтары)"),fmt2(a.sdz),"big");return h}
+ function rV(){var el=$("obV_r");if(!el)return;var v=calcV(),h="";
+  if(v.err){el.innerHTML='<div class="chk bad">'+esc(v.err)+"</div>";setTxt("obV_es",T("Заработок за расчётный период","Есеп айырысу кезеңіндегі жалақы"));return}
+  setTxt("obV_es",sumTxt(v.a));
+  if(!v.ok){el.innerHTML=need()+warnCal([v.S,v.E]);return}
+  if(v.a.bad)h+='<div class="chk warn">'+esc(T("В таблице есть месяц с числом дней больше нормы или с суммой без дней — проверьте.","Кестеде күн саны нормадан көп немесе күнсіз сомасы бар ай бар — тексеріңіз."))+"</div>";
+  h+='<div class="rc-h">'+esc(T("Отпускные","Демалыс ақысы"))+"</div>";
+  h+=rw(T("Отпуск","Демалыс"),T(v.N+" календ. дн."+(v.ex.length?"; праздничные дни не входят в отпуск и продлевают его (ТК, ст. 90 п. 1): "+v.ex.map(dmy).join(", "):""),v.N+" күнтізбелік күн"+(v.ex.length?"; мереке күндері демалысқа кірмейді және оны ұзартады (ЕК, 90-баптың 1-тармағы): "+v.ex.map(dmy).join(", "):"")),dmy(v.S)+" – "+dmy(v.E));
+  h+=rw(T("Оплачиваемых рабочих дней","Ақы төленетін жұмыс күндері"),v.man?T("вписано вручную; по календарю пятидневки — "+v.wdc+" (п. 7 Правил № 908)","қолмен жазылды; бес күндік күнтізбе бойынша — "+v.wdc+" (№ 908 Қағидалардың 7-тармағы)"):T("рабочие дни отпуска по балансу пятидневки (п. 7 Правил № 908)","бес күндік баланс бойынша демалыстағы жұмыс күндері (№ 908 Қағидалардың 7-тармағы)"),String(v.wd));
+  h+=aRows(v.a);
+  h+=rw(T("Отпускные","Демалыс ақысы"),fmt2(v.a.sdz)+" × "+v.wd+" "+T("дн.","күн"),fmt(v.pay));
+  if(v.h)h+=rw(T("Пособие на оздоровление","Сауықтыру жәрдемақысы"),T("раз в год, в средний заработок не входит","жылына бір рет, орташа жалақыға кірмейді"),fmt(v.h));
+  h+=rw(T("Итого начислено","Барлығы есептелді"),"",fmt(v.G),"tot");
+  h+=dedRows(v.hd,v.G);
+  h+='<p class="rn">'+esc(T("Отпускные выплачиваются не позднее чем за 3 рабочих дня до отпуска (ТК, ст. 92 п. 4). Если оклад повышался в расчётном периоде, бухгалтерия пересчитает заработок с коэффициентом повышения (п. 13 Правил № 908). Расчёт справочный — точную сумму уточните в бухгалтерии.","Демалыс ақысы демалысқа дейін кемінде 3 жұмыс күні бұрын төленеді (ЕК, 92-баптың 4-тармағы). Есеп айырысу кезеңінде айлықақы өссе, бухгалтерия жалақыны өсу коэффициентімен қайта есептейді (№ 908 Қағидалардың 13-тармағы). Есеп анықтамалық — нақты соманы бухгалтериядан нақтылаңыз."))+"</p>";
+  h+=warnCal([v.S,v.E]);el.innerHTML=h}
+ function rS(){var el=$("obS_r");if(!el)return;var s=calcS(),h="";
+  if(s.err){el.innerHTML='<div class="chk bad">'+esc(s.err)+"</div>";var es=$("obS_es");if(es)es.textContent=T("Заработок за расчётный период","Есеп айырысу кезеңіндегі жалақы");return}
+  setTxt("obS_es",sumTxt(s.a));
+  if(!s.ok){el.innerHTML=need()+warnCal([s.S,s.E]);return}
+  if(s.a.bad)h+='<div class="chk warn">'+esc(T("В таблице есть месяц с числом дней больше нормы или с суммой без дней — проверьте.","Кестеде күн саны нормадан көп немесе күнсіз сомасы бар ай бар — тексеріңіз."))+"</div>";
+  h+='<div class="rc-h">'+esc(T("Пособие по временной нетрудоспособности","Еңбекке уақытша жарамсыздық жәрдемақысы"))+"</div>";
+  h+=rw(T("Болезнь","Ауыру"),T(s.cd+" календ. дн., из них рабочих — "+s.wd+" (оплачиваются только рабочие дни)",s.cd+" күнтізбелік күн, оның ішінде жұмыс күні — "+s.wd+" (тек жұмыс күндері төленеді)"),dmy(s.S)+" – "+dmy(s.E));
+  h+=aRows(s.a);
+  for(var i=0;i<s.ms.length;i++){var x=s.ms[i],c=x.paid<x.amt;
+   h+=rw(mName(x.y,x.m),fmt2(s.a.sdz)+" × "+x.wd+" "+T("дн.","күн")+" = "+fmt(x.amt)+(c?T("; предел 25 МРП = "+fmt(x.cap),"; 25 АЕК шегі = "+fmt(x.cap)):(st.s.vet?T(" (ветеран боевых действий — без предела 25 МРП)"," (ұрыс қимылдарының ардагері — 25 АЕК шегінсіз)"):T(" (предел 25 МРП — "+fmt(x.cap)+")"," (25 АЕК шегі — "+fmt(x.cap)+")"))),fmt(x.paid))}
+  h+=rw(T("Пособие, начислено","Жәрдемақы, есептелді"),"",fmt(s.G),"tot");
+  if(s.capped)h+='<div class="chk warn">'+esc(T("Сработало ограничение: пособие не больше 25 МРП за месяц (ТК, ст. 133 п. 4-1). Без ограничения было бы "+fmt(s.raw)+". Разницу работодатель вправе доплатить (ст. 133 п. 5), если это есть в колдоговоре или акте работодателя — уточните в бухгалтерии.","Шектеу іске қосылды: жәрдемақы айына 25 АЕК-тен аспайды (ЕК, 133-баптың 4-1-тармағы). Шектеусіз "+fmt(s.raw)+" болар еді. Айырманы жұмыс беруші қосымша төлей алады (133-баптың 5-тармағы), егер бұл ұжымдық шартта немесе жұмыс берушінің актісінде болса — бухгалтериядан нақтылаңыз."))+"</div>";
+  h+=dedRows(s.hd,s.G);
+  h+='<p class="rn">'+esc(T("Пособие платит работодатель с первого дня болезни (ТК, ст. 133 п. 1, 3). Выходные и праздники не оплачиваются. Дни болезни во время ежегодного отпуска не оплачиваются — отпуск продлевается или переносится (ст. 133 п. 4, ст. 94). Отпуск по беременности и родам считается иначе и сюда не входит. Расчёт справочный — уточните в бухгалтерии.","Жәрдемақыны жұмыс беруші ауырудың бірінші күнінен төлейді (ЕК, 133-баптың 1, 3-тармақтары). Демалыс және мереке күндері төленбейді. Жыл сайынғы демалыс кезіндегі ауырған күндер төленбейді — демалыс ұзартылады немесе ауыстырылады (133-баптың 4-тармағы, 94-бап). Жүктілік және босану демалысы басқаша есептеледі және мұнда кірмейді. Есеп анықтамалық — бухгалтериядан нақтылаңыз."))+"</p>";
+  h+=warnCal([s.S,s.E]);el.innerHTML=h}
+ function setTxt(id,s){var e=$(id);if(e&&e.textContent!==s)e.textContent=s}
+ function setVal(e,v){if(e&&document.activeElement!==e&&e.value!==String(v))e.value=v}
+ function upd(){if(!built)return;var d=dset();var w1=$("ob_vdedw"),w2=$("ob_sdedw");if(w1)w1.style.display=d.ded==="1"?"":"none";if(w2)w2.style.display=d.ded==="1"?"":"none";
+  setVal($("ob_vd"),String(st.v.daysEd?st.v.days:vDays()));if(!st.v.haEd)setVal($("ob_vha"),String(hAmt()||""));
+  var v=calcV(),vw=$("ob_vw"),vh=$("ob_vwh"),vr=$("ob_vwr"),man=!!st.v.wdEd;
+  if(vw&&!man)setVal(vw,v.S?String(v.wdc):"");
+  if(vh)vh.textContent=v.S?(man?T("Вписано вручную. По календарю пятидневки — "+v.wdc+" ("+dmy(v.S)+" – "+dmy(v.E)+").","Қолмен жазылды. Бес күндік күнтізбе бойынша — "+v.wdc+" ("+dmy(v.S)+" – "+dmy(v.E)+")."):T("Посчитано по календарю пятидневки: "+dmy(v.S)+" – "+dmy(v.E)+"; праздники продлевают отпуск (ТК, ст. 90). Можно исправить.","Бес күндік күнтізбе бойынша есептелді: "+dmy(v.S)+" – "+dmy(v.E)+"; мерекелер демалысты ұзартады (ЕК, 90-бап). Түзетуге болады.")):"";
+  if(vr)vr.style.display=man?"":"none";
+  rV();rS()}
+ function onIn(e){var t=e.target,f=t.getAttribute&&t.getAttribute("data-ob"),om=t.getAttribute&&t.getAttribute("data-om");
+  if(f){var v=t.type==="checkbox"?t.checked:t.value,p=f.split(".");
+   if(p.length===2){st[p[0]][p[1]]=v;if(f==="v.days")st.v.daysEd=true;if(f==="v.ha")st.v.haEd=true;if(f==="v.wd")st.v.wdEd=true}else st[f]=v;
+   save();if(f==="v.hp"){var w=$("ob_vhaw");if(w)w.style.display=v?"":"none"}
+   if(f==="six"||f==="ws"){var a=document.querySelectorAll('#ob [data-ob="'+f+'"]');for(var i=0;i<a.length;i++)if(a[i]!==t)a[i].value=v}
+   if(f==="v.start"||f==="s.start"||f==="six"||f==="ws"){if(e.type==="change"||t.tagName==="SELECT"||pIso(v))tables()}
+   upd();return}
+  if(om){var q=om.split("|"),k=q[0],fl=q[1];if(!st.m[k])st.m[k]={};st.m[k][fl]=t.value;save();
+   var o=document.querySelectorAll('#ob [data-om="'+om+'"]');for(var j=0;j<o.length;j++)if(o[j]!==t)o[j].value=t.value;upd()}}
+ function fill(){var g=cur&&cur.r?Math.round(cur.r.gross):0;if(!g)return;var ws=st.ws||"",ks={},v=calcV(),s=calcS();
+  [v.w||[],s.w||[]].forEach(function(w){w.forEach(function(x){ks[x.k]=1})});
+  for(var k in ks)if(ks.hasOwnProperty(k)&&!(ws&&k<ws))st.m[k]={s:String(g),d:""};
+  st.open=true;save();var es=document.querySelectorAll("#ob .ob-earn");for(var i=0;i<es.length;i++)es[i].open=true;tables();upd()}
+ function clr(){st.m={};save();tables();upd()}
+ document.addEventListener("click",function(e){var t=e.target;while(t&&t!==document&&!(t.getAttribute&&t.getAttribute("data-oa")))t=t.parentNode;if(!t||t===document)return;
+  var a=t.getAttribute("data-oa");e.preventDefault();if(a==="fill")fill();else if(a==="clr")clr();else if(a==="wdreset"){st.v.wdEd=false;st.v.wd="";save();upd()}},false);
+ function init(){var root=$("ob");if(!root)return;root.addEventListener("input",onIn,false);root.addEventListener("change",onIn,false);
+  root.addEventListener("toggle",function(e){if(e.target&&e.target.className==="ob-earn"){st.open=e.target.open;save()}},true);
+  lang=document.documentElement.lang==="kk"?"kk":"ru";build();
+  try{new MutationObserver(function(){var l=document.documentElement.lang==="kk"?"kk":"ru";if(l!==lang){lang=l;build()}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})}catch(x){}}
+ function onResult(o){if(!o||!o.r)return;cur=o;var l=o.lang==="kk"?"kk":"ru";if(l!==lang||!built){lang=l;build()}else{
+  var bs=document.querySelectorAll('#ob [data-oa="fill"]'),g=Math.round(o.r.gross);for(var i=0;i<bs.length;i++){bs[i].disabled=false;bs[i].textContent=T("Заполнить из расчёта: "+fmt(g)+" в месяц","Есептен толтыру: айына "+fmt(g))}upd()}}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,false);else init();
+ return{onResult:onResult,_v:calcV,_s:calcS,_norm:norm,_isWork:isWork,_held:held,_st:function(){return st},_set:function(o){st=o;fix();save();if(built)build()},_lang:function(){return lang}};
+})();
+(function(){try{if(window.TRF_ST&&typeof TRF_ST.onResult==="function"){var o0=TRF_ST.onResult;TRF_ST.onResult=function(x){var r;try{r=o0.apply(this,arguments)}finally{try{TRF_OB.onResult(x)}catch(e){window.console&&console.warn&&console.warn(e)}}return r}}}catch(e){}})();
+</script>
+<style>
+/* ===== LEGAL BLOCK (оферта / политика) ===== */
+.lgl-foot{margin-top:18px;padding-top:16px;border-top:1px solid rgba(140,140,175,.35);font-size:14px;line-height:1.6;text-align:left}
+.lgl-foot p{margin:0}.lgl-foot p+p{margin-top:6px}
+.lgl-foot a,.lgl-mini a,.lgl-acc a{color:inherit;text-decoration:underline;text-underline-offset:2px;font-weight:600;cursor:pointer}
+footer:not(.foot) .lgl-foot a{color:#fff}
+footer.foot .lgl-foot a{color:#4b2fd0}
+.lgl-links a{display:inline-block;min-height:32px;line-height:32px;margin-right:16px}
+.lgl-c{font-size:12.5px;opacity:.8}
+.lgl-mini{margin-top:18px;padding-top:14px;border-top:1px solid #e6e8f3;font-size:12.5px;line-height:1.55;color:#6b7090;text-align:center}
+.lgl-mini a{color:#4b2fd0;display:inline-block;min-height:28px;line-height:28px;margin:0 7px}
+.lgl-acc{font-size:13.5px;line-height:1.45}
+.lgl-acc a{color:inherit}
+.lgl-ph{background:#fff1b8;color:#5b4300;border-radius:4px;padding:0 3px;font-weight:700}
+.lgl-ov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:100000;background:rgba(10,10,40,.62);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:16px}
+.lgl-ov[hidden]{display:none}
+.lgl-box{background:#fff;color:#161a33;width:100%;max-width:780px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);border-radius:20px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;box-shadow:0 30px 70px rgba(5,5,40,.5);outline:none;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15.5px;line-height:1.6}
+.lgl-hd{display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;gap:12px;padding:18px 18px 12px 22px;border-bottom:1px solid #e6e8f3;-webkit-flex:none;flex:none}
+.lgl-hd h2{margin:0;font-size:21px;line-height:1.25;font-weight:800;letter-spacing:-.01em;-webkit-flex:1;flex:1}
+.lgl-hd .lgl-sub{display:block;font-size:13.5px;font-weight:500;color:#6b7090;margin-top:4px;letter-spacing:0}
+.lgl-x{-webkit-flex:none;flex:none;width:44px;height:44px;border-radius:12px;border:0;background:#eef0f9;color:#241a7a;font-size:28px;line-height:1;cursor:pointer;-webkit-appearance:none;appearance:none;padding:0}
+.lgl-x:focus-visible,.lgl-sw:focus-visible,.lgl-ov a:focus-visible{outline:3px solid #6a3bf0;outline-offset:2px}
+.lgl-bd{padding:6px 22px 8px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;-webkit-flex:1;flex:1;min-height:0}
+.lgl-bd h3{margin:20px 0 6px;font-size:16.5px;line-height:1.3;font-weight:800;color:#241a7a}
+.lgl-bd p{margin:7px 0;overflow-wrap:anywhere}
+.lgl-bd ul{margin:6px 0 6px 20px;padding:0;list-style:disc}.lgl-bd li{margin:4px 0}
+.lgl-bd a{color:#4b2fd0;overflow-wrap:anywhere}
+.lgl-ft{padding:12px 22px;padding-bottom:max(12px,env(safe-area-inset-bottom));border-top:1px solid #e6e8f3;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:10px;-webkit-flex:none;flex:none}
+.lgl-sw,.lgl-cl{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 18px;border-radius:12px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.lgl-sw{border:2px solid #d6d9ea;background:#fff;color:#241a7a}
+.lgl-cl{border:0;background:#352bb5;background:linear-gradient(135deg,#2a2398,#6a3bf0);color:#fff;margin-left:auto}
+html.lgl-lock,html.lgl-lock body{overflow:hidden}
+@media (max-width:600px){
+ .lgl-ov{padding:0;-webkit-align-items:flex-end;align-items:flex-end}
+ .lgl-box{max-width:none;border-radius:20px 20px 0 0;max-height:94vh;max-height:94dvh;height:94vh;height:94dvh}
+ .lgl-hd{padding:14px 12px 10px 16px}.lgl-hd h2{font-size:19px}
+ .lgl-bd{padding:4px 16px 8px}.lgl-ft{padding:10px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+ .lgl-sw{-webkit-flex:1;flex:1}.lgl-cl{-webkit-flex:1;flex:1;margin-left:0}
+}
+/* на экране кода: ссылка про оферту — обычная ссылка, не кнопка; место под переключатель языка */
+.galt .lgl-acc a{display:inline;min-height:0;padding:0;margin:0;line-height:inherit;border-radius:0;font-weight:600;text-decoration:underline;color:#4b2fd0}
+.gate .lgl-mini{margin-top:14px;padding-top:10px}
+@media (max-width:600px){.gate{padding-top:max(66px,env(safe-area-inset-top))}}
+</style>
+<script>
+
+/* ===== LEGAL BLOCK: реквизиты продавца — меняйте ТОЛЬКО здесь ===== */
+var TRF_SELLER={
+ name:"Тумарбек",            /* наименование ИП (без ИП и кавычек) */
+ iin:"811123400861",         /* ИИН/БИН */
+ address:"г. Алматы, ул. Щепкина, 35",   /* адрес ИП (рус.) */
+ addressKk:"Алматы қ., Щепкин к-сі, 35", /* адрес ИП (каз.) */
+ phone:"+7 707 405 98 55",
+ wa:"https://wa.me/77074059855",
+ price:"1 990 ₸",
+ date:"14.12.2026"           /* дата редакции оферты и политики */
+};
+/* ===== /реквизиты ===== */
+
+
+var TRF_TEXTS={
+ru:{
+ oferta:{t:"Публичная оферта",s:"о предоставлении доступа к онлайн-сервису «Тарификатор педагога»",secs:[
+  ["1. Общие положения",[
+   "1.1. Настоящий документ является публичной офертой в соответствии со ст. 395 Гражданского кодекса Республики Казахстан (далее — ГК РК): предложением {IP}, ИИН/БИН {IIN} (далее — Продавец) любому лицу (далее — Покупатель) заключить договор на условиях, изложенных ниже.",
+   "1.2. Акцептом оферты (ст. 396 ГК РК) является оплата Покупателем стоимости выбранного тарифа (раздел 3) по ссылке Kaspi Pay, размещённой на сайте. С момента оплаты договор считается заключённым на условиях настоящей оферты.",
+   "1.3. До оплаты Покупатель обязан ознакомиться с настоящей офертой и <a href=\"#privacy\" data-lgl-open=\"privacy\">Политикой конфиденциальности</a>. Оплата означает, что Покупатель с ними согласен.",
+   "1.4. Сервис является частным сервисом и не является официальным государственным сервисом."]],
+  ["2. Предмет договора",[
+   "2.1. Продавец предоставляет Покупателю доступ к онлайн-сервису справочных расчётов «Тарификатор педагога» — калькулятору заработной платы работника организации образования Республики Казахстан, размещённому на сайте, на котором опубликована настоящая оферта (далее — Сервис), на срок выбранного тарифа (7 или 365 календарных дней) с момента активации кода доступа, на одном устройстве, без ограничения количества расчётов.",
+   "2.2. Доступ предоставляется по личному коду доступа. Договор не передаёт Покупателю исключительных прав на программное обеспечение Сервиса: Покупатель получает право использовать Сервис только для собственных нужд, каждый Покупатель считает только свою зарплату."]],
+  ["3. Стоимость и порядок оплаты",[
+   "3.1. Стоимость доступа на одно устройство: тариф «7 дней» — 990 ₸ (девятьсот девяносто тенге) за 7 календарных дней; тариф «1 год» — {PRICE} (одна тысяча девятьсот девяносто тенге) за 365 календарных дней.",
+   "3.2. Оплата производится через Kaspi Pay по ссылке на сайте; в Kaspi вводится сумма выбранного тарифа (990 ₸ или 1 990 ₸). Платёж обрабатывает Kaspi, Продавец не видит и не хранит данные банковской карты.",
+   "3.3. После оплаты Покупатель отправляет подтверждение оплаты (чек) в WhatsApp {WA}. Продавец направляет в этот же чат ссылку на Сервис и личный код доступа.",
+   "3.4. Документ, подтверждающий оплату, выдаётся Покупателю в соответствии с законодательством Республики Казахстан."]],
+  ["4. Порядок предоставления и использования доступа",[
+   "4.1. При первом входе код привязывается к устройству Покупателя (активация). Срок доступа — 7 или 365 календарных дней (по выбранному тарифу) с момента активации; дата окончания показывается в Сервисе. Пока код не активирован, срок не идёт.",
+   "4.2. Один код — одно устройство. Передавать код третьим лицам, публиковать его и перепродавать запрещено. При нарушении Продавец вправе заблокировать код без возврата оплаты.",
+   "4.3. Если нужно сменить устройство, Покупатель пишет в WhatsApp; Продавец может привязать код к новому устройству.",
+   "4.4. По окончании срока доступ прекращается. Чтобы продолжить пользоваться Сервисом, доступ нужно оплатить снова.",
+   "4.5. Для работы Сервиса нужны интернет и современный браузер."]],
+  ["5. Справочный характер Сервиса. Ответственность",[
+   "5.1. Сервис носит справочно-расчётный характер. Расчёт выполняется по нормам, заложенным на декабрь 2026 года (ПП РК № 1193, Правила № 191, БДО 17 697 ₸ и др.), на основании данных, которые Покупатель вводит сам.",
+   "5.2. Результат расчёта не является официальным документом, расчётным листком или тарификацией и не обязывает работодателя. Окончательный размер оплаты определяет работодатель (бухгалтерия) в соответствии с действующими нормативными правовыми актами Республики Казахстан, трудовым и коллективным договором.",
+   "5.3. Продавец не несёт ответственности за решения, принятые Покупателем на основании расчётов, и за расхождения с начислениями работодателя, вызванные неверно введёнными данными, индивидуальными условиями оплаты труда или изменением нормативных актов после даты, на которую заложены нормы.",
+   "5.4. Продавец прилагает разумные усилия для актуальности норм, но не гарантирует бесперебойную работу Сервиса (она зависит от интернета, Google и хостинга страниц) и не отвечает за перебои, возникшие по вине третьих лиц.",
+   "5.5. Настоящий раздел не исключает ответственность Продавца, которую нельзя исключить в силу закона, в том числе по Закону Республики Казахстан «О защите прав потребителей»."]],
+  ["6. Возврат оплаты",[
+   "6.1. Если Покупатель — физическое лицо, приобретающее доступ для личных нужд, на отношения сторон распространяется Закон Республики Казахстан «О защите прав потребителей».",
+   "6.2. Продавец возвращает оплату: а) полностью — если код доступа не был активирован, по требованию Покупателя; б) стоимость неиспользованной части срока — если по вине Продавца доступ не предоставлен или Сервис не работает и неисправность не устранена в разумный срок.",
+   "6.3. После активации кода и надлежащего оказания услуги (цифровая услуга оказана) оплата не возвращается, кроме случаев, указанных в п. 6.2 «б».",
+   "6.4. Запрос на возврат отправляется в WhatsApp {WA} с указанием кода или приложением чека. Продавец рассматривает запрос и сообщает решение в течение 10 календарных дней. Если запрос удовлетворён, деньги возвращаются на тот счёт или карту Kaspi, с которых была оплата; срок зачисления зависит от банка."]],
+  ["7. Персональные данные",[
+   "7.1. Обработка персональных данных описана в <a href=\"#privacy\" data-lgl-open=\"privacy\">Политике конфиденциальности</a>, которая является неотъемлемой частью настоящей оферты."]],
+  ["8. Изменение оферты и срок её действия",[
+   "8.1. Продавец вправе изменить оферту. Новая редакция вступает в силу с момента публикации на сайте и применяется к оплатам после публикации. К уже оплаченному доступу применяется редакция, действовавшая в момент оплаты.",
+   "8.2. Оферта действует до её отзыва Продавцом путём публикации на сайте."]],
+  ["9. Разрешение споров",[
+   "9.1. Споры решаются путём переговоров. Претензию можно направить в WhatsApp {WA}; Продавец отвечает в течение 10 календарных дней.",
+   "9.2. Если согласия достичь не удалось, спор рассматривается в порядке, установленном законодательством Республики Казахстан: Покупатель вправе обратиться в уполномоченный орган по защите прав потребителей или в суд. К договору применяется право Республики Казахстан."]],
+  ["10. Реквизиты Продавца",[
+   "{IP}<br>ИИН/БИН: {IIN}<br>Адрес: {ADDR}<br>Телефон / WhatsApp: {WA}"]]
+ ]},
+ privacy:{t:"Политика конфиденциальности",s:"об обработке персональных данных",secs:[
+  ["1. Общие положения",[
+   "1.1. Эта политика объясняет, как {IP}, ИИН/БИН {IIN} (далее — Оператор), обрабатывает данные при использовании сервиса «Тарификатор педагога» (далее — Сервис). Она составлена в соответствии с Законом Республики Казахстан от 21 мая 2013 года № 94-V «О персональных данных и их защите».",
+   "1.2. Пользуясь Сервисом, вводя код доступа или обращаясь в WhatsApp для покупки, вы соглашаетесь на обработку данных, описанных ниже."]],
+  ["2. Какие данные обрабатываются",[
+   ["<b>Код доступа и ID устройства.</b> ID устройства — случайный номер, который создаётся в вашем браузере и не раскрывает вашу личность напрямую; он хранится в памяти браузера (localStorage). Для проверки кода на сервер отправляются только код, ID устройства и тип запроса (проверка или расчёт).",
+    "<b>Служебные записи в таблице:</b> статус кода, дата активации, дата последней проверки, счётчик выполненных расчётов, срок действия доступа.",
+    "<b>Выбор языка</b> (localStorage, ключ trf_lang) — хранится только на вашем устройстве.",
+    "<b>Обращение в WhatsApp:</b> номер телефона, имя в профиле, содержание переписки, чек об оплате. Используются для выдачи кода, поддержки и возвратов. Для поддержки Оператор может внести в таблицу пометку о покупателе (например, имя или номер).",
+    "<b>Платёж.</b> Оплату принимает и обрабатывает Kaspi; Оператор не видит данные вашей карты и получает только подтверждение платежа (сумма, дата, плательщик в объёме, видимом в чеке или выписке).",
+    "<b>Технические данные.</b> Страницы Сервиса размещены на GitHub Pages, а проверка кода выполняется скриптом Google Apps Script; их операторы по своим правилам могут автоматически фиксировать IP-адрес и сведения о браузере. Оператор не управляет этими журналами и не использует их."]]],
+  ["3. Какие данные не собираются",[
+   "3.1. Данные, которые вы вводите в калькулятор (стаж, категория, должность, часы, доплаты, результат расчёта), не отправляются на сервер и не сохраняются Оператором. Они обрабатываются только в браузере на вашем устройстве; для удобства они сохраняются в памяти браузера (localStorage) этого же устройства и удаляются кнопкой «Очистить» или очисткой данных браузера.",
+   "3.2. Сервис не запрашивает ФИО, школу и предмет.",
+   "3.3. В Сервисе нет аналитики, рекламных cookie, пикселей и сторонних трекеров."]],
+  ["4. Цели обработки",[
+   ["проверка кода и привязка его к устройству;","предоставление доступа и учёт срока его действия;","поддержка пользователей;","возвраты и рассмотрение претензий;","учёт платежей и исполнение требований законодательства Республики Казахстан."]]],
+  ["5. Хранение и сроки",[
+   "5.1. Служебная таблица хранится в Google Таблицах (Google Sheets, Apps Script) на серверах Google, которые могут находиться за пределами Республики Казахстан. Переписка хранится в WhatsApp.",
+   "5.2. Данные хранятся в течение срока действия доступа и далее — столько, сколько нужно для учёта платежей, возвратов и споров, если законодательство не требует иного. После этого они удаляются или обезличиваются."]],
+  ["6. Передача третьим лицам",[
+   "6.1. Оператор не продаёт данные и не передаёт их для рекламы.",
+   "6.2. Данные обрабатываются сервисами-инфраструктурой по их собственным правилам: Google (таблица и серверный скрипт), GitHub (размещение страниц), Kaspi (платёж), WhatsApp (переписка).",
+   "6.3. По требованию государственных органов данные могут быть предоставлены в случаях, предусмотренных законом."]],
+  ["7. Защита данных",[
+   "7.1. Доступ к таблице есть только у Оператора. Код и ID устройства передаются на сервер по защищённому соединению (HTTPS), код привязывается к одному устройству."]],
+  ["8. Ваши права",[
+   "8.1. В соответствии с законодательством Республики Казахстан вы вправе: получать информацию о своих данных; требовать уточнения, блокирования или удаления данных; отозвать согласие на обработку (в этом случае предоставление доступа к Сервису может оказаться невозможным); обратиться в уполномоченный орган или суд.",
+   "8.2. Обращение отправляйте в WhatsApp {WA}. Ответ будет дан в сроки, установленные законом."]],
+  ["9. Изменения политики",[
+   "9.1. Новая редакция публикуется на этой странице и действует с момента публикации."]],
+  ["10. Контакты Оператора",[
+   "{IP}<br>ИИН/БИН: {IIN}<br>Адрес: {ADDR}<br>Телефон / WhatsApp: {WA}"]]
+ ]},
+ ui:{close:"Закрыть",other_privacy:"Политика конфиденциальности",other_oferta:"Публичная оферта",
+  seller:"Продавец:",contact:"Связь:",oferta:"Публичная оферта",privacy:"Политика конфиденциальности",
+  accept:"Нажимая «Оплатить», вы принимаете условия <a href=\"#oferta\" data-lgl-open=\"oferta\">Публичной оферты</a>",
+  rights:"Все права защищены.",date:"Редакция от ",ip:"ИП",iin:"ИИН/БИН",site:"Тарификатор педагога"}
+},
+kk:{
+ oferta:{t:"Жария оферта",s:"«Педагог тарификаторы» онлайн-сервисіне қолжетімділік беру туралы",secs:[
+  ["1. Жалпы ережелер",[
+   "1.1. Осы құжат — Қазақстан Республикасы Азаматтық кодексінің (бұдан әрі — ҚР АК) 395-бабына сәйкес жария оферта, яғни {IP}, ЖСН/БСН {IIN} (бұдан әрі — Сатушы) кез келген тұлғаға (бұдан әрі — Сатып алушы) төменде көрсетілген талаптармен шарт жасасу туралы ұсынысы.",
+   "1.2. Офертаны акцептеу (ҚР АК 396-бабы) — Сатып алушының сайттағы Kaspi Pay сілтемесі арқылы таңдалған тариф құнын (3-бөлім) төлеуі. Төлем жасалған сәттен бастап шарт осы оферта талаптарымен жасалған болып саналады.",
+   "1.3. Төлем жасамас бұрын Сатып алушы осы офертамен және <a href=\"#privacy\" data-lgl-open=\"privacy\">Құпиялылық саясатымен</a> танысуға міндетті. Төлем жасау — олармен келісуді білдіреді.",
+   "1.4. Сервис — жеке сервис, ресми мемлекеттік сервис емес."]],
+  ["2. Шарттың нысаны",[
+   "2.1. Сатушы Сатып алушыға осы оферта жарияланған сайтта орналасқан «Педагог тарификаторы» анықтамалық есептеу онлайн-сервисіне — Қазақстан Республикасы білім беру ұйымы қызметкерінің жалақы калькуляторына (бұдан әрі — Сервис) қолжетімділікті қолжетімділік кодын іске қосқан сәттен бастап таңдалған тариф мерзіміне (7 немесе 365 күнтізбелік күнге), бір құрылғыда, есептеулер санын шектемей береді.",
+   "2.2. Қолжетімділік жеке қолжетімділік коды арқылы беріледі. Шарт Сатып алушыға Сервистің бағдарламалық жасақтамасына айрықша құқық бермейді: Сатып алушы Сервисті тек өз қажеттілігі үшін пайдалану құқығын алады, әр Сатып алушы тек өз жалақысын есептейді."]],
+  ["3. Баға және төлем тәртібі",[
+   "3.1. Бір құрылғыға қолжетімділік құны: «7 күн» тарифі — 7 күнтізбелік күнге 990 ₸ (тоғыз жүз тоқсан теңге); «1 жыл» тарифі — 365 күнтізбелік күнге {PRICE} (бір мың тоғыз жүз тоқсан теңге).",
+   "3.2. Төлем сайттағы сілтеме бойынша Kaspi Pay арқылы жүргізіледі; Kaspi-де таңдалған тариф сомасы (990 ₸ немесе 1 990 ₸) енгізіледі. Төлемді Kaspi өңдейді, Сатушы банк картасының деректерін көрмейді және сақтамайды.",
+   "3.3. Төлемнен кейін Сатып алушы төлемді растайтын құжатты (чекті) WhatsApp {WA} нөміріне жібереді. Сатушы сол чатқа Сервиске сілтеме мен жеке қолжетімділік кодын жібереді.",
+   "3.4. Төлемді растайтын құжат Қазақстан Республикасының заңнамасына сәйкес беріледі."]],
+  ["4. Қолжетімділікті беру және пайдалану тәртібі",[
+   "4.1. Алғаш кірген кезде код Сатып алушының құрылғысына байланады (іске қосылады). Қолжетімділік мерзімі — іске қосылған сәттен бастап 7 немесе 365 күнтізбелік күн (таңдалған тарифке қарай); аяқталу күні Сервисте көрсетіледі. Код іске қосылмайынша мерзім басталмайды.",
+   "4.2. Бір код — бір құрылғы. Кодты үшінші тұлғаларға беруге, жариялауға және қайта сатуға тыйым салынады. Бұзған жағдайда Сатушы кодты төленген ақшаны қайтармай бұғаттауға құқылы.",
+   "4.3. Құрылғыны ауыстыру қажет болса, Сатып алушы WhatsApp арқылы жазады; Сатушы кодты жаңа құрылғыға байлай алады.",
+   "4.4. Мерзім аяқталғанда қолжетімділік тоқтатылады. Сервисті пайдалануды жалғастыру үшін қолжетімділікке қайта төлеу керек.",
+   "4.5. Сервистің жұмыс істеуі үшін интернет және заманауи браузер қажет."]],
+  ["5. Сервистің анықтамалық сипаты. Жауапкершілік",[
+   "5.1. Сервис анықтамалық-есептеу сипатында. Есеп 2026 жылғы желтоқсанға енгізілген нормалар (ҚР Үкіметінің № 1193 қаулысы, № 191 Қағидалар, БЛА 17 697 ₸ және т.б.) бойынша Сатып алушының өзі енгізген деректер негізінде орындалады.",
+   "5.2. Есеп нәтижесі ресми құжат, жалақы парағы немесе тарификация болып табылмайды және жұмыс берушіге міндеттеме жүктемейді. Еңбекақының түпкілікті мөлшерін жұмыс беруші (бухгалтерия) Қазақстан Республикасының қолданыстағы нормативтік құқықтық актілеріне, еңбек және ұжымдық шартқа сәйкес айқындайды.",
+   "5.3. Сатушы Сатып алушының есептеулер негізінде қабылдаған шешімдері үшін, сондай-ақ дұрыс енгізілмеген деректерден, еңбекақы төлеудің жеке шарттарынан немесе нормалар енгізілген күннен кейінгі нормативтік актілердің өзгеруінен туындаған жұмыс беруші есептеулерімен айырмашылықтар үшін жауап бермейді.",
+   "5.4. Сатушы нормалардың өзектілігі үшін ақылға қонымды күш салады, бірақ Сервистің үздіксіз жұмысына кепілдік бермейді (ол интернетке, Google-ге және беттерді орналастыруға байланысты) және үшінші тұлғалардың кінәсінен болған іркілістер үшін жауап бермейді.",
+   "5.5. Осы бөлім заң бойынша болдырмауға болмайтын Сатушының жауапкершілігін, оның ішінде «Тұтынушылардың құқықтарын қорғау туралы» Қазақстан Республикасының Заңы бойынша жауапкершілікті жоймайды."]],
+  ["6. Төленген ақшаны қайтару",[
+   "6.1. Сатып алушы қолжетімділікті жеке қажеттілігі үшін сатып алатын жеке тұлға болса, тараптардың қатынастарына «Тұтынушылардың құқықтарын қорғау туралы» Қазақстан Республикасының Заңы қолданылады.",
+   "6.2. Сатушы төлемді қайтарады: а) толық — қолжетімділік коды іске қосылмаған болса, Сатып алушының талабы бойынша; б) мерзімнің пайдаланылмаған бөлігінің құнын — Сатушының кінәсінен қолжетімділік берілмесе немесе Сервис жұмыс істемесе және ақау ақылға қонымды мерзімде жойылмаса.",
+   "6.3. Код іске қосылып, қызмет тиісінше көрсетілгеннен кейін (цифрлық қызмет көрсетілді) төлем қайтарылмайды, 6.2-тармақтың «б» тармақшасында көрсетілген жағдайлардан басқа.",
+   "6.4. Қайтару туралы өтінішті кодты көрсетіп немесе чекті қоса тіркеп, WhatsApp {WA} нөміріне жіберіңіз. Сатушы өтінішті қарап, шешімін 10 күнтізбелік күн ішінде хабарлайды. Өтініш қанағаттандырылса, ақша төлем жасалған Kaspi картасына немесе шотына қайтарылады; түсу мерзімі банкке байланысты."]],
+  ["7. Жеке деректер",[
+   "7.1. Жеке деректерді өңдеу <a href=\"#privacy\" data-lgl-open=\"privacy\">Құпиялылық саясатында</a> сипатталған, ол осы офертаның ажырамас бөлігі болып табылады."]],
+  ["8. Офертаны өзгерту және оның қолданылу мерзімі",[
+   "8.1. Сатушы офертаны өзгертуге құқылы. Жаңа редакция сайтта жарияланған сәттен бастап күшіне енеді және жарияланғаннан кейінгі төлемдерге қолданылады. Төленіп қойған қолжетімділікке төлем кезінде қолданыста болған редакция қолданылады.",
+   "8.2. Оферта Сатушы оны сайтта жариялау арқылы қайтарып алғанға дейін қолданылады."]],
+  ["9. Дауларды шешу",[
+   "9.1. Даулар келіссөздер жолымен шешіледі. Талап-арызды WhatsApp {WA} нөміріне жолдауға болады; Сатушы 10 күнтізбелік күн ішінде жауап береді.",
+   "9.2. Келісімге қол жеткізілмесе, дау Қазақстан Республикасының заңнамасында белгіленген тәртіппен қаралады: Сатып алушы тұтынушылардың құқықтарын қорғау саласындағы уәкілетті органға немесе сотқа жүгінуге құқылы. Шартқа Қазақстан Республикасының құқығы қолданылады."]],
+  ["10. Сатушының деректемелері",[
+   "{IP}<br>ЖСН/БСН: {IIN}<br>Мекенжайы: {ADDR}<br>Телефон / WhatsApp: {WA}"]]
+ ]},
+ privacy:{t:"Құпиялылық саясаты",s:"жеке деректерді өңдеу туралы",secs:[
+  ["1. Жалпы ережелер",[
+   "1.1. Бұл саясат {IP}, ЖСН/БСН {IIN} (бұдан әрі — Оператор) «Педагог тарификаторы» сервисін (бұдан әрі — Сервис) пайдаланған кезде деректерді қалай өңдейтінін түсіндіреді. Ол Қазақстан Республикасының 2013 жылғы 21 мамырдағы № 94-V «Дербес деректер және оларды қорғау туралы» Заңына сәйкес жасалған.",
+   "1.2. Сервисті пайдалану, қолжетімділік кодын енгізу немесе сатып алу үшін WhatsApp арқылы жазу — төменде сипатталған деректерді өңдеуге келісім беруді білдіреді."]],
+  ["2. Қандай деректер өңделеді",[
+   ["<b>Қолжетімділік коды және құрылғы идентификаторы.</b> Құрылғы идентификаторы — браузеріңізде кездейсоқ жасалатын нөмір, ол сіздің жеке басыңызды тікелей көрсетпейді; ол браузер жадында (localStorage) сақталады. Кодты тексеру үшін серверге тек код, құрылғы идентификаторы және сұрау түрі (тексеру немесе есептеу) жіберіледі.",
+    "<b>Кестедегі қызметтік жазбалар:</b> код күйі, іске қосу күні, соңғы тексеру күні, орындалған есептеулер есептегіші, қолжетімділік мерзімі.",
+    "<b>Тіл таңдауы</b> (localStorage, trf_lang кілті) — тек құрылғыңызда сақталады.",
+    "<b>WhatsApp-қа хабарласу:</b> телефон нөмірі, профильдегі аты, хат алмасу мазмұны, төлем чегі. Олар код беру, қолдау көрсету және ақшаны қайтару үшін пайдаланылады. Қолдау көрсету үшін Оператор кестеге сатып алушы туралы белгі (мысалы, аты немесе нөмірі) енгізуі мүмкін.",
+    "<b>Төлем.</b> Төлемді Kaspi қабылдап, өңдейді; Оператор картаңыздың деректерін көрмейді және төлемнің растамасын ғана алады (сома, күні, чекте немесе үзіндіде көрінетін көлемдегі төлеуші).",
+    "<b>Техникалық деректер.</b> Сервис беттері GitHub Pages-те орналасқан, ал кодты тексеруді Google Apps Script скрипті орындайды; олардың операторлары өз ережелері бойынша IP-мекенжайды және браузер туралы мәліметтерді автоматты түрде тіркеуі мүмкін. Оператор бұл журналдарды басқармайды және пайдаланбайды."]]],
+  ["3. Қандай деректер жиналмайды",[
+   "3.1. Калькуляторға енгізген деректеріңіз (стаж, санат, лауазым, сағаттар, қосымша ақылар, есеп нәтижесі) серверге жіберілмейді және Оператор оларды сақтамайды. Олар тек құрылғыңыздағы браузерде өңделеді; ыңғайлы болу үшін сол құрылғының браузер жадында (localStorage) сақталады және «Тазалау» түймесімен немесе браузер деректерін тазалау арқылы жойылады.",
+   "3.2. Сервис аты-жөніңізді, мектебіңізді және пәніңізді сұрамайды.",
+   "3.3. Сервисте аналитика, жарнамалық cookie-файлдар, пиксельдер және үшінші тарап трекерлері жоқ."]],
+  ["4. Өңдеу мақсаттары",[
+   ["кодты тексеру және оны құрылғыға байлау;","қолжетімділік беру және оның мерзімін есепке алу;","пайдаланушыларға қолдау көрсету;","ақшаны қайтару және талап-арыздарды қарау;","төлемдерді есепке алу және Қазақстан Республикасы заңнамасының талаптарын орындау."]]],
+  ["5. Сақтау және мерзімдері",[
+   "5.1. Қызметтік кесте Google Кестелерінде (Google Sheets, Apps Script) Google серверлерінде сақталады, олар Қазақстан Республикасының аумағынан тыс жерде орналасуы мүмкін. Хат алмасу WhatsApp-та сақталады.",
+   "5.2. Деректер қолжетімділік қолданылатын мерзім бойы және одан кейін — заңнамада өзгеше талап етілмесе, төлемдерді есепке алу, ақшаны қайтару және даулар үшін қажетті уақыт бойы сақталады. Содан кейін олар жойылады немесе иесіздендіріледі."]],
+  ["6. Үшінші тұлғаларға беру",[
+   "6.1. Оператор деректерді сатпайды және жарнама үшін бермейді.",
+   "6.2. Деректерді инфрақұрылымдық сервистер өз ережелері бойынша өңдейді: Google (кесте және сервер скрипті), GitHub (беттерді орналастыру), Kaspi (төлем), WhatsApp (хат алмасу).",
+   "6.3. Заңда көзделген жағдайларда деректер мемлекеттік органдардың талабы бойынша берілуі мүмкін."]],
+  ["7. Деректерді қорғау",[
+   "7.1. Кестеге тек Оператор қол жеткізе алады. Код пен құрылғы идентификаторы серверге қорғалған байланыс (HTTPS) арқылы жіберіледі, код бір құрылғыға байланады."]],
+  ["8. Сіздің құқықтарыңыз",[
+   "8.1. Қазақстан Республикасының заңнамасына сәйкес сіз: өз деректеріңіз туралы ақпарат алуға; деректерді нақтылауды, бұғаттауды немесе жоюды талап етуге; өңдеуге берілген келісімді қайтарып алуға (бұл жағдайда Сервиске қолжетімділік беру мүмкін болмауы ықтимал); уәкілетті органға немесе сотқа жүгінуге құқылысыз.",
+   "8.2. Өтінішті WhatsApp {WA} нөміріне жіберіңіз. Жауап заңда белгіленген мерзімде беріледі."]],
+  ["9. Саясаттың өзгеруі",[
+   "9.1. Жаңа редакция осы бетте жарияланады және жарияланған сәттен бастап күшіне енеді."]],
+  ["10. Оператордың байланыс деректері",[
+   "{IP}<br>ЖСН/БСН: {IIN}<br>Мекенжайы: {ADDR}<br>Телефон / WhatsApp: {WA}"]]
+ ]},
+ ui:{close:"Жабу",other_privacy:"Құпиялылық саясаты",other_oferta:"Жария оферта",
+  seller:"Сатушы:",contact:"Байланыс:",oferta:"Жария оферта",privacy:"Құпиялылық саясаты",
+  accept:"«Төлеу» түймесін басу арқылы сіз <a href=\"#oferta\" data-lgl-open=\"oferta\">Жария оферта</a> талаптарымен келісесіз",
+  rights:"Барлық құқықтар қорғалған.",date:"Редакция: ",ip:"ЖК",iin:"ЖСН/БСН",site:"Педагог тарификаторы"}
+}};
+
+
+(function(){
+var S=TRF_SELLER,T=TRF_TEXTS,cur=null,opener=null,ov,box,hd,bd,ft,ttl,sub,xb;
+function lang(){return document.documentElement.lang==='kk'?'kk':'ru'}
+function ph(v){return /^\{\{.*\}\}$/.test(v)?'<mark class="lgl-ph">'+v+'</mark>':v}
+function nb(s){return s.replace(/ /g,'\u00a0')}
+function sub_(s,l){return s.replace(/\{(IP|IIN|ADDR|WA|PRICE)\}/g,function(m,k){
+ if(k==='IP')return T[l].ui.ip+'\u00a0«'+ph(S.name)+'»';
+ if(k==='IIN')return ph(S.iin);
+ if(k==='ADDR')return ph(l==='kk'&&S.addressKk?S.addressKk:S.address);
+ if(k==='PRICE')return nb(S.price);
+ return '<a href="'+S.wa+'" target="_blank" rel="noopener">'+nb(S.phone)+'</a>'})}
+function sellerLine(l){return T[l].ui.ip+'\u00a0«'+ph(S.name)+'», '+T[l].ui.iin+'\u00a0'+ph(S.iin)}
+function links(l){var u=T[l].ui;return '<a href="#oferta" data-lgl-open="oferta">'+u.oferta+'</a><a href="#privacy" data-lgl-open="privacy">'+u.privacy+'</a>'}
+function renderStatic(){
+ var l=lang(),u=T[l].ui,els=document.querySelectorAll('[data-lgl]'),i,k,e;
+ for(i=0;i<els.length;i++){e=els[i];k=e.getAttribute('data-lgl');
+  if(k==='foot')e.innerHTML='<div class="lgl-foot"><p>'+u.seller+' '+sellerLine(l)+'</p><p>'+u.contact+' <a href="'+S.wa+'" target="_blank" rel="noopener">WhatsApp '+nb(S.phone)+'</a></p><p class="lgl-links">'+links(l)+'</p><p class="lgl-c">© 2026 '+u.site+'. '+u.ip+'\u00a0«'+ph(S.name)+'».</p></div>';
+  else if(k==='mini')e.innerHTML='<div class="lgl-mini"><div>'+links(l)+'</div><div>'+sellerLine(l)+'</div><div><a href="'+S.wa+'" target="_blank" rel="noopener">'+nb(S.phone)+'</a> · © 2026</div></div>';
+  else if(k==='accept')e.innerHTML=u.accept}
+}
+function body(name,l){var d=T[l][name],h='<p style="color:#6b7090;font-size:13.5px;margin-top:10px">'+T[l].ui.date+ph(S.date)+'</p>',i,j,sec,ps,p;
+ for(i=0;i<d.secs.length;i++){sec=d.secs[i];h+='<h3>'+sec[0]+'</h3>';ps=sec[1];
+  for(j=0;j<ps.length;j++){p=ps[j];
+   if(typeof p==='string')h+='<p>'+sub_(p,l)+'</p>';
+   else{h+='<ul>';for(var q=0;q<p.length;q++)h+='<li>'+sub_(p[q],l)+'</li>';h+='</ul>'}}}
+ return h}
+function build(){
+ ov=document.createElement('div');ov.className='lgl-ov';ov.hidden=true;
+ ov.innerHTML='<div class="lgl-box" role="dialog" aria-modal="true" aria-labelledby="lgl-t" tabindex="-1"><div class="lgl-hd"><h2 id="lgl-t"><span id="lgl-tt"></span><span class="lgl-sub" id="lgl-ts"></span></h2><button type="button" class="lgl-x" id="lgl-x">×</button></div><div class="lgl-bd" id="lgl-bd" tabindex="0"></div><div class="lgl-ft"><button type="button" class="lgl-sw" id="lgl-sw"></button><button type="button" class="lgl-cl" id="lgl-cl"></button></div></div>';
+ document.body.appendChild(ov);
+ box=ov.firstChild;bd=document.getElementById('lgl-bd');
+ ov.addEventListener('mousedown',function(e){if(e.target===ov)close()},false);
+ ov.addEventListener('touchend',function(e){if(e.target===ov){e.preventDefault();close()}},false);
+ document.getElementById('lgl-x').onclick=close;document.getElementById('lgl-cl').onclick=close;
+ document.getElementById('lgl-sw').onclick=function(){show(cur==='oferta'?'privacy':'oferta',true)};
+}
+function fillModal(){
+ var l=lang(),u=T[l].ui,d=T[l][cur];
+ document.getElementById('lgl-tt').textContent=d.t;document.getElementById('lgl-ts').textContent=d.s;
+ document.getElementById('lgl-x').setAttribute('aria-label',u.close);document.getElementById('lgl-x').title=u.close;
+ document.getElementById('lgl-cl').textContent=u.close;
+ document.getElementById('lgl-sw').textContent=cur==='oferta'?u.other_privacy:u.other_oferta;
+ bd.innerHTML=body(cur,l);
+}
+function setHash(h){try{history.replaceState(null,'',location.pathname+location.search+(h?'#'+h:''))}catch(e){}}
+function show(name,keep){
+ if(!ov)build();
+ var first=ov.hidden;cur=name;fillModal();bd.scrollTop=0;
+ if(first){opener=document.activeElement;ov.hidden=false;document.documentElement.className+=' lgl-lock'}
+ setHash(name);box.focus();
+}
+function close(){
+ if(!ov||ov.hidden)return;ov.hidden=true;cur=null;
+ document.documentElement.className=document.documentElement.className.replace(/\s*lgl-lock/g,'');
+ setHash('');
+ try{if(opener&&opener.focus&&document.body.contains(opener))opener.focus()}catch(e){}opener=null}
+function fromHash(){var h=(location.hash||'').replace('#','').toLowerCase();
+ if(h==='oferta'||h==='offer')show('oferta');else if(h==='privacy'||h==='politika')show('privacy');else if(ov&&!ov.hidden){ov.hidden=true;cur=null;document.documentElement.className=document.documentElement.className.replace(/\s*lgl-lock/g,'')}}
+document.addEventListener('click',function(e){var t=e.target;while(t&&t!==document&&!(t.getAttribute&&t.getAttribute('data-lgl-open')))t=t.parentNode;
+ if(t&&t!==document){e.preventDefault();show(t.getAttribute('data-lgl-open'))}},false);
+document.addEventListener('keydown',function(e){
+ if(!ov||ov.hidden)return;
+ if(e.key==='Escape'||e.keyCode===27){e.preventDefault();close();return}
+ if(e.key==='Tab'||e.keyCode===9){var f=box.querySelectorAll('button,a[href],[tabindex="0"]'),a=f[0],z=f[f.length-1];
+  if(e.shiftKey&&(document.activeElement===a||document.activeElement===box)){e.preventDefault();z.focus()}
+  else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}},false);
+window.addEventListener('hashchange',fromHash,false);
+function refresh(){renderStatic();if(ov&&!ov.hidden){var st=bd.scrollTop;fillModal();bd.scrollTop=st}}
+renderStatic();
+try{new MutationObserver(function(){refresh()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}catch(e){}
+window.__trfLegal={open:show,close:close,refresh:refresh};
+if(location.hash)fromHash();
+})();
+
+</script>
+</body>
+</html>
