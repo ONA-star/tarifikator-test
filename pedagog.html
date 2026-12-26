@@ -513,7 +513,7 @@ function calcPay(a) {
   // Село: ПП № 1193, прил. 18 — «повышенные оклады», поэтому 25 % входят в сам оклад и во все проценты от него
   const vil = a.rural ? 1.25 : 1, vr = a.rural ? t(', с повышением 25 % за село', ', ауыл үшін 25 % арттырылған') : '';
   const base = r1(BDO * coeff * meta.mult * vil);
-  const hours = pos0(a.hours), normDays = Math.max(1, numOf(a.normDays)), worked = a.full || String(a.workedDays).trim() === '' ? normDays : pos0(a.workedDays);
+  const hours = pos0(a.hours), normDays = Math.max(1, numOf(a.normDays)), worked = a.full || String(a.workedDays).trim() === '' ? normDays : Math.min(normDays, pos0(a.workedDays)); // оклад месячный: лишний день его не увеличивает
   const dr = worked / normDays, catPct = Number(a.cat), small = a.small ? 0.5 : 1;
   const L = [];
   const add = (id, label, short, val) => L.push({ id, label, short, val, type: 'add' });
@@ -835,7 +835,7 @@ const ico = (p, s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" 
 const IC = { ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>' };
 
 const normHint = () => A.pos ? `${t('Норма', 'Норма')} ${POS[A.pos].norm} ${t(plural(POS[A.pos].norm, 'час', 'часа', 'часов'), 'сағат')}${A.pos === 'nvp' ? t(', кроме ставки организатора', ', ұйымдастырушы мөлшерлемесінен бөлек') : ''}` : t('По тарификации', 'Тарификация бойынша');
-const dayHint = () => !A.full && numOf(A.workedDays) > numOf(A.normDays) ? `<span class="bad">${t('Больше, чем рабочих дней:', 'Жұмыс күнінен көп:')} ${ru(A.normDays)}</span>` : `${t('Рабочих дней в месяце:', 'Айдағы жұмыс күні:')} ${ru(A.normDays)}`;
+const dayHint = () => !A.full && numOf(A.workedDays) > numOf(A.normDays) ? t(`Рабочих дней в месяце ${ru(A.normDays)}, поэтому оклад посчитан за полный месяц. Замены и работу в выходной впишите отдельно.`, `Айда ${ru(A.normDays)} жұмыс күні бар, сондықтан айлықақы толық айға есептелді. Алмастыру мен демалыстағы жұмысты бөлек жазыңыз.`) : `${t('Рабочих дней в месяце:', 'Айдағы жұмыс күні:')} ${ru(A.normDays)}`;
 // Подсказки из календаря пятидневки
 const vacHint = {
   vStart: () => {
